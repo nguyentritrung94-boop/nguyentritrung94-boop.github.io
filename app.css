@@ -746,3 +746,20 @@ footer b{font-size:22px}
 .why-go{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
 @media (max-width:860px){.why-in{grid-template-columns:1fr;gap:28px}.why-ph{max-width:420px;width:100%;margin:0 auto;aspect-ratio:1/1}.why-ph img{object-position:50% 20%}}
 @media (max-width:600px){.why-l{grid-template-columns:1fr;gap:16px}.why-go .btn{flex:1 1 100%}.why-st li:not(:last-child)::after{display:none}.why-st ol{flex-direction:column;gap:8px}}
+/* bản gọn ở cuối trang (30/11/2026): ảnh tròn nhỏ, chỉ tiêu đề cam kết, bỏ khung 5 bước */
+.sec.why{padding:44px 0}
+.why .why-in{grid-template-columns:112px 1fr;gap:28px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:24px 28px;box-shadow:var(--sh)}
+.why .why-ph{width:112px;height:112px;aspect-ratio:1/1;border-radius:50%;box-shadow:none;border:3px solid var(--rose)}
+.why .why-ph img{object-position:50% 25%}
+.why .why-ph figcaption{display:none}
+.why .why-t h2{font-size:21px!important;margin:4px 0 4px;line-height:1.3}
+.why .why-t .kicker{font-size:11.5px}
+.why .why-q{margin:0 0 14px;color:var(--muted);font-size:14px}
+.why .why-l{grid-template-columns:repeat(4,auto);justify-content:start;gap:8px 22px}
+.why .why-l li{align-items:center;gap:8px}
+.why .why-l i{width:20px;height:20px;margin:0}.why .why-l i svg{width:12px;height:12px}
+.why .why-l b{font-size:14.5px;font-weight:600;margin:0}
+.why .why-l p,.why .why-st{display:none}
+.why .why-go{margin-top:16px;gap:10px}.why .why-go .btn{padding:10px 18px;font-size:14px}
+@media (max-width:860px){.why .why-in{grid-template-columns:1fr;text-align:center;justify-items:center;padding:22px 18px}.why .why-l{grid-template-columns:1fr 1fr;justify-content:center;text-align:left}.why .why-go{justify-content:center}}
+@media (max-width:600px){.why .why-ph{width:88px;height:88px}.why .why-l{grid-template-columns:1fr 1fr}.why .why-go .btn{flex:1 1 100%}}

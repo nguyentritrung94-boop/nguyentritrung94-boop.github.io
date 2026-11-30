@@ -10,7 +10,7 @@ const lines = s => String(s||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
 const pairs = s => lines(s).map(l=>{ const i=l.indexOf("|"); return i<0 ? [l,""] : [l.slice(0,i).trim(), l.slice(i+1).trim()]; });
 const initial = n => (String(n||"").trim().split(/\s+/).pop()||"?").charAt(0).toUpperCase();
 const ytId = u => (String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)||[])[1];
-const regionOf = p => /hưng yên|văn giang|mỹ hào|ocean (park|city)|nghĩa trụ/i.test(p.location+" "+p.name) ? "Hưng Yên" : "Hà Nội";
+const regionOf = p => { const s=p.location+" "+p.name; return /quảng ninh|hạ long|quảng yên|tuần châu/i.test(s) ? "Quảng Ninh" : /hưng yên|văn giang|mỹ hào|ocean (park|city)|nghĩa trụ/i.test(s) ? "Hưng Yên" : "Hà Nội"; };
 const I = {
   phone:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>',
   mail:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 2v.4l8 5 8-5V7zm16 2.75-8 5-8-5V17h16z"/></svg>',
@@ -181,7 +181,7 @@ function renderProjects(list){
   const shown=list.map((p,i)=>({p,i})).filter(x=>(region==="Tất cả"||regionOf(x.p)===region)&&inBudget(x.p));
   $("projects").innerHTML = shown.length ? shown.map(({p,i})=>{
     const cover=img(p.image); const tags=[p.badge?`<span class="hot">${esc(p.badge)}</span>`:"", (p.type&&!p.badge)?`<span>${esc(p.type.split("·")[0].trim())}</span>`:"", p.handover?`<span class="gold">Bàn giao ${esc(p.handover.replace(/^dự kiến\s*/i,""))}</span>`:""].join("");
-    return `<a class="card reveal" href="/${slug(p.name)}" data-i="${i}" aria-label="Xem chi tiết ${esc(p.name)}">
+    return `<a class="card" href="/${slug(p.name)}" data-i="${i}" aria-label="Xem chi tiết ${esc(p.name)}">
       ${cover?`<img src="${esc(cover)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">`:`<div class="ph"></div>`}
       <div class="tags">${tags}</div>
       <div class="txt"><h3>${esc(p.name)}</h3>${p.location?`<div class="loc">${I.pin}<span>${esc(p.location)}</span></div>`:""}<div class="price">${priceTxt(p)}</div>${vonTxt(p)}<span class="more">Xem chi tiết ${I.arrow}</span></div></a>`;}).join("")
@@ -459,6 +459,8 @@ function observe(){
   if(!("IntersectionObserver" in window)){ document.querySelectorAll(".reveal").forEach(el=>el.classList.add("in")); return; }
   io = io || new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } }),{rootMargin:"0px 0px -8% 0px"});
   document.querySelectorAll(".reveal:not(.in)").forEach(el=>io.observe(el));
+  /* dự phòng: trình duyệt trong Zalo/Facebook đôi khi không báo cuộn -> hiện hết sau 2,5 giây */
+  clearTimeout(observe.t); observe.t=setTimeout(()=>document.querySelectorAll(".reveal:not(.in)").forEach(el=>el.classList.add("in")),2500);
 }
 const top_=$("top"); const onScroll=()=>top_.classList.toggle("solid", scrollY>60); addEventListener("scroll", onScroll, {passive:true}); onScroll();
 
