@@ -722,6 +722,32 @@ footer b{font-size:22px}
 .hot-f button[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#fff}
 .hot-f button[aria-pressed="true"] small{background:rgba(255,255,255,.2);color:#fff}
 .hc[hidden]{display:none!important}
+/* === bố cục trang dự án mới (30/11/2026) === */
+.pd .pd-img{position:relative}
+.pd .pd-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.62) 100%);pointer-events:none}
+.pd .pd-cap{position:absolute;left:0;right:0;bottom:0;z-index:1;max-width:960px;margin:0 auto;padding:0 clamp(16px,4vw,36px) clamp(18px,3vw,30px);color:#fff}
+.pd .pd-cap h3{color:#fff;text-align:left;margin:6px 0 4px;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.pd .pd-cap p{margin:0;font-size:15px;opacity:.92;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.pd .pd-badge{display:inline-block;background:var(--orange);color:#fff;font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:999px}
+.pd .pd-body>.pd-toc{margin-top:-8px}
+#pdOverview .info{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+#pdOverview .info .w{grid-column:1/-1}
+#pdOverview .desc{margin:14px 0 0;line-height:1.7}
+@media (max-width:600px){#pdOverview .info{grid-template-columns:1fr;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}#pdOverview .info div{display:grid;grid-template-columns:34% 1fr;gap:10px;align-items:baseline;border:0;border-bottom:1px solid var(--line);border-radius:0;background:#fff;padding:10px 14px}#pdOverview .info div:last-child{border-bottom:0}#pdOverview .info small{font-size:12.5px}#pdOverview .info b{font-size:14px;font-weight:600;margin:0}}
+.pd-hl .pr-main{flex:1 1 420px;min-width:0}
+.pr-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.pr-chips span{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:12.5px;color:var(--muted);line-height:1.3}
+.pr-chips i{font-style:normal}.pr-chips em{font-style:normal;font-weight:700;color:var(--ink);font-size:13.5px}
+.pd-hl .pr-chips b{display:inline;font-size:20px!important;line-height:1.2}
+.pd #pdGal img,.pd #pdProgImg img,.pd .am-card img{aspect-ratio:4/3!important;height:auto!important;object-fit:cover!important}
+.pd .gal,.pd .amen-cards{align-items:stretch!important}
+.pd .gal a,.pd .gal .tile,.pd .am-card{height:100%}
+.pd-oh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:28px}
+.pd-oh a{font-size:14px;font-weight:600;color:var(--orange);text-decoration:none;white-space:nowrap}
+.pd .pd-others{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px}
+.pd .pd-others .card h3{font-size:15px}
+.pd .pd-others .card .loc{font-size:12.5px}
+@media (max-width:760px){.pd .pd-others{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 6px}.pd .pd-others .card{flex:0 0 62%;scroll-snap-align:start}}
 .hot-more{text-align:center;margin-top:22px}.hot-more .btn[hidden]{display:none}
 /* 5 căn giá tốt xếp 1 hàng ngang trên máy tính (30/11/2026) */
 @media (min-width:601px){.hot-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.hot-grid .hc-b{padding:12px}.hot-grid .hc-t{font-size:15px}.hot-grid .hc-m{font-size:13px}.hot-grid .hc-pr{flex-direction:column;align-items:flex-start;gap:2px;margin:6px 0 10px}.hot-grid .hc-pr b{font-size:22px}.hot-grid .btn.zalo{font-size:12.5px;padding:10px 6px;white-space:normal;line-height:1.25;text-align:center}}

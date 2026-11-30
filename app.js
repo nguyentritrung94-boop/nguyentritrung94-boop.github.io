@@ -201,7 +201,10 @@ function renderPolicy(p){
   $("pdPerk").innerHTML=perks.map(t=>`<li>${esc(t)}</li>`).join("");
 }
 function renderInfo(p){
-  $("pdInfo").innerHTML=pairs(p.info).filter(([k,v])=>k&&v).map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join("");
+  const base=[["Vị trí",p.location],["Khu vực",regionOf(p)],["Loại sản phẩm",p.type],["Pháp lý",p.legal],["Bàn giao",p.handover]].filter(x=>x[1]);
+  const seen=new Set(base.map(x=>x[0].toLowerCase()));
+  const all=base.concat(pairs(p.info).filter(([k,v])=>k&&v&&!seen.has(k.toLowerCase())));
+  $("pdInfo").innerHTML=all.map(([k,v])=>`<div${k==="Vị trí"?' class="w"':""}><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join("");
   $("pdIntroT").textContent="Giới thiệu dự án "+p.name;
 }
 function renderLoc(p){
@@ -315,6 +318,8 @@ function openProject(i, fromRoute){
   $("pdImg").src=img(p.image)||""; $("pdImg").alt="Phối cảnh "+p.name; $("pdTitle").textContent=p.name;
   const f=[["Tên dự án",p.name],["Vị trí",p.location],["Khu vực",regionOf(p)],["Loại sản phẩm",p.type],["Pháp lý",p.legal],["Bàn giao",p.handover]].filter(x=>x[1]);
   $("pdSub1").textContent="Tổng quan dự án "+p.name;
+  $("pdWhere").textContent=[p.location,regionOf(p)].filter(Boolean).filter((x,k,a)=>!(k&&a[0].includes(x))).join(" · ");
+  $("pdBadge").textContent=p.badge||""; $("pdBadge").hidden=!p.badge;
   $("pdFacts").innerHTML=f.map(([k,v])=>`<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join("");
   $("pdDesc").textContent=p.desc||"Liên hệ để nhận thông tin chi tiết về dự án, bảng hàng và chính sách bán hàng mới nhất.";
   const vids=VIDEOS.filter(v=>String(v.project).toLowerCase()===p.name.toLowerCase());
@@ -325,7 +330,9 @@ function openProject(i, fromRoute){
   renderPolicy(p); renderInfo(p); renderLoc(p); renderProg(p); setupCalc(p);
   const z=digits(P.zalo||P.phone), t0=digits(P.phone); $("pdDock").innerHTML=(t0?`<a class="btn line" href="tel:${t0}">${I.phone}Gọi ngay</a>`:"")+(z?`<a class="btn zalo" href="https://zalo.me/${z}" target="_blank" rel="noopener" data-zmsg="${esc(zaloMsg(p))}">Nhận bảng giá Zalo</a>`:"");
   const tel=digits(P.phone);
-  $("pdHl").innerHTML=`<div><small>${priceLabel(p)}</small><b>${esc(p.price||"Liên hệ")}</b>${vonTxt(p)}${p.badge?`<br><span class="hot">${esc(p.badge)}</span>`:""}</div><div class="go">${zaloBtn(p)}${tel?`<a class="btn line" href="tel:${tel}">${I.phone}Gọi ${fmtPhone(tel)}</a>`:""}</div>`;
+  const segs=String(p.price||"").split(/\s*·\s*/).map(x=>x.match(/^(.+?)\s+từ\s+(.+)$/i)).filter(Boolean);
+  const priceHtml=segs.length>1?`<div class="pr-chips">${segs.map(m=>`<span><em>${esc(m[1])}</em><i>từ <b>${esc(m[2])}</b></i></span>`).join("")}</div>`:`<b>${esc(p.price||"Liên hệ")}</b>`;
+  $("pdHl").innerHTML=`<div class="pr-main"><small>${priceLabel(p)}</small>${priceHtml}${vonTxt(p)}</div><div class="go">${zaloBtn(p)}${tel?`<a class="btn line" href="tel:${tel}">${I.phone}Gọi ${fmtPhone(tel)}</a>`:""}</div>`;
   const fq=faqOf(p); $("pdFaqT").textContent="Hỏi – đáp về "+p.name;
   $("pdFaq").innerHTML=fq.map(([q,a],k)=>`<details${k===0?" open":""}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join(""); $("pdFaqBox").hidden=!fq.length;
   /* khung "người đồng hành": người thật đứng sau dự án */
@@ -334,7 +341,7 @@ function openProject(i, fromRoute){
     $("pdCs").hidden=false; }
   $("pdActs").innerHTML=`<a class="btn gold" href="#nhan-thong-tin" data-proj="${esc(p.name)}">Đăng ký nhận bảng giá ${esc(p.name)}</a>`+(P.name?"":zaloBtn(p,"btn line")+(tel?`<a class="btn line" href="tel:${tel}">${I.phone}Gọi ${fmtPhone(tel)}</a>`:""));
   $("pdBarActs").innerHTML=tel?`<a class="btn gold sm" href="tel:${tel}">${I.phone}Gọi ngay</a>`:"";
-  const others=PROJECTS.map((q,j)=>({q,j})).filter(x=>x.j!==i);
+  const rg=regionOf(p), others=PROJECTS.map((q,j)=>({q,j})).filter(x=>x.j!==i).sort((a,b)=>(regionOf(b.q)===rg)-(regionOf(a.q)===rg)).slice(0,4);
   $("pdOthers").innerHTML=others.map(({q,j})=>`<a class="card" href="/${slug(q.name)}" data-i="${j}">${img(q.image)?`<img src="${esc(img(q.image))}" alt="" loading="lazy">`:`<div class="ph"></div>`}<div class="txt"><h3>${esc(q.name)}</h3>${q.location?`<div class="loc">${I.pin}<span>${esc(q.location)}</span></div>`:""}</div></a>`).join("");
   if(!pd.open){ if(pd.showModal) pd.showModal(); else pd.setAttribute("open",""); }
   buildToc(); pd.querySelector(".pd-in").scrollTop=0;

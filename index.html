@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="/app.css?v=1qtdh63">
+<link rel="stylesheet" href="/app.css?v=1dfvixj">
 </head>
 <body>
 
@@ -192,13 +192,11 @@
 
 <dialog class="pd" id="pd" aria-labelledby="pdTitle"><div class="pd-in">
   <div class="pd-bar"><div class="wrap"><button class="back" type="button" id="pdClose">← Tất cả dự án</button><span id="pdBarActs" style="display:flex;gap:8px"></span></div></div>
-  <div class="pd-img"><img id="pdImg" alt=""></div>
+  <div class="pd-img"><img id="pdImg" alt=""><div class="pd-cap"><span class="pd-badge" id="pdBadge" hidden></span><h3 id="pdTitle"></h3><p id="pdWhere"></p></div></div>
   <div class="pd-body">
-    <h3 id="pdTitle"></h3>
-    <p class="sub" id="pdSub1">Tổng quan dự án</p>
-    <ul class="facts" id="pdFacts"></ul>
-    <div class="pd-hl" id="pdHl" data-toc="Giá"></div>
     <nav class="pd-toc" id="pdToc" aria-label="Mục lục dự án"></nav>
+    <div id="pdOverview" data-toc="Tổng quan"><p class="sub" id="pdSub1">Tổng quan dự án</p><ul class="facts" id="pdFacts" hidden></ul><div class="info" id="pdInfo"></div><p class="desc" id="pdDesc"></p></div>
+    <div class="pd-hl" id="pdHl" data-toc="Giá"></div>
     <div id="pdHotBox" hidden data-toc="Căn tốt"><p class="sub" id="pdHotT">Căn giá tốt đang có</p><div class="hot-list" id="pdHot"></div><p class="hot-note">Giá thanh toán sớm (TTS) tham khảo, cập nhật <span class="hotDate">30/11/2026</span>. Căn có thể đã có người đặt — nhắn Zalo để kiểm tra căn còn trống.</p></div>
     <div id="pdPolBox" hidden data-toc="Chính sách"><p class="sub" id="pdPolT">Chính sách bán hàng</p><p class="pol-note" id="pdPolNote"></p><div class="pol" id="pdPol"></div><ul class="pol-perk" id="pdPerk"></ul><p class="hot-note">Tóm tắt từ chính sách bán hàng của chủ đầu tư. Chính sách thay đổi theo từng đợt — liên hệ để nhận bản chính thức mới nhất.</p></div>
     <div id="pdCalcBox" hidden data-toc="Tính vay"><p class="sub" id="pdCalcT">Tính khoản vay</p>
@@ -215,7 +213,7 @@
         <div class="w"><small>Hết ưu đãi, tháng đầu trả khoảng</small><b id="pc-after">–</b><span>Gốc + lãi, dư nợ giảm dần</span></div>
       </div></div>
       <p class="hot-note">Số liệu tham khảo. Ngân hàng báo chính xác khi duyệt hồ sơ.</p></div>
-    <div id="pdIntroBox" data-toc="Giới thiệu"><p class="sub" id="pdIntroT">Giới thiệu</p><div class="info" id="pdInfo"></div><p class="desc" id="pdDesc"></p></div>
+    <span id="pdIntroT" hidden></span>
     <div id="pdLocBox" hidden data-toc="Vị trí"><p class="sub" id="pdLocT">Vị trí và kết nối</p><div class="loc2"><div class="map" id="pdMap"></div><ul class="loc-list" id="pdLoc"></ul></div></div>
     <div id="pdAmenBox" hidden data-toc="Tiện ích"><p class="sub" id="pdAmenT">Tiện ích</p><div id="pdAmen" data-lbg></div></div>
     <div id="pdPlanBox" hidden data-toc="Mặt bằng"><p class="sub" id="pdPlanT">Mặt bằng</p><p class="desc" id="pdPlan"></p><div class="chips" id="pdPlanTabs" role="tablist"></div><div id="pdPlanImgs" data-lbg></div></div>
@@ -225,8 +223,8 @@
     <div id="pdFaqBox" data-toc="Hỏi đáp"><p class="sub" id="pdFaqT">Hỏi – đáp</p><div class="faq" id="pdFaq"></div></div>
     <div class="pd-cs" id="pdCs" hidden></div>
     <div class="acts" id="pdActs"></div>
-    <p class="sub" style="margin-top:28px">Dự án khác đang phân phối</p>
-    <div class="grid" id="pdOthers"></div>
+    <div class="pd-oh"><p class="sub">Dự án khác đang phân phối</p><a href="/#du-an" id="pdAll">Xem tất cả dự án →</a></div>
+    <div class="grid pd-others" id="pdOthers"></div>
   </div>
   <div class="pd-dock" id="pdDock"></div></div></dialog>
 
@@ -262,6 +260,6 @@
   <div class="lb-zoom"><button type="button" id="lbOut" aria-label="Thu nhỏ">−</button><button type="button" id="lbIn" aria-label="Phóng to">+</button></div>
 </dialog>
 
-<script src="/app.js?v=zwf958"></script>
+<script src="/app.js?v=12xn0cm"></script>
 </body>
 </html>
