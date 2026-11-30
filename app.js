@@ -257,7 +257,9 @@ function tocGo(el){
 }
 $("pd").querySelector(".pd-in").addEventListener("scroll", ()=>{ if(Date.now()<TOC_LOCK) return; const toc=$("pdToc"), lim=toc.getBoundingClientRect().bottom+12; let cur=null; for(const a of toc.querySelectorAll("a")){ const el=$(a.dataset.go); if(el && el.getBoundingClientRect().top<lim) cur=a; } tocMark(cur); }, {passive:true});
 /* căn giá tốt: mỗi dòng "Loại | Diện tích | Tầng | Hướng | Giá" */
-const hotRows = p => lines(p.hot).map(l=>{ const a=l.split(/\s*\|\s*/); return {type:a[0]||"",area:a[1]||"",floor:a[2]||"",dir:a[3]||"",price:a[4]||""}; }).filter(r=>r.type&&r.price);
+// che số tầng: 3 -> 0x, 13 -> 1x, 12A -> 1x
+const flr = f => { f=String(f||"").replace(/^tầng\s*/i,"").trim(); if(/^\d+x$/i.test(f)) return f; const m=f.match(/^(\d+)/); return m?Math.floor(+m[1]/10)+"x":f; };
+const hotRows = p => lines(p.hot).map(l=>{ const a=l.split(/\s*\|\s*/); return {type:a[0]||"",area:a[1]||"",floor:flr(a[2]),dir:a[3]||"",price:a[4]||""}; }).filter(r=>r.type&&r.price);
 const hotNum = r => parseFloat(String(r.price).replace(",","."))||1e9;
 const hotMeta = r => [r.area, r.floor&&("Tầng "+String(r.floor).replace(/^tầng\s*/i,"")), r.dir&&("Hướng "+r.dir)].filter(Boolean).join(" · ");
 const hotMsg = (p,r) => `Chào anh, em quan tâm căn ${r.type} ${r.area} tầng ${String(r.floor).replace(/^tầng\s*/i,"")} dự án ${p.name}, giá ${r.price}. Căn này còn không anh?`;
@@ -318,8 +320,8 @@ function openProject(i, fromRoute){
   const vids=VIDEOS.filter(v=>String(v.project).toLowerCase()===p.name.toLowerCase());
   $("pdVids").innerHTML=vids.map(v=>`<a href="${esc(safeUrl(v.url))}" target="_blank" rel="noopener">${I.play}${esc(v.title)}</a>`).join("");
   renderRich(p);
-  const hr=hotRows(p); $("pdHotBox").hidden=!hr.length; $("pdHotT").textContent="Căn giá tốt đang có tại "+p.name;
-  $("pdHot").innerHTML=hr.map(r=>`<div class="hr"><div><strong>${esc(r.type)} · ${esc(r.area)}</strong>${esc([r.floor&&("Tầng "+String(r.floor).replace(/^tầng\s*/i,"")), r.dir&&("Hướng "+r.dir)].filter(Boolean).join(" · "))}</div><b>${esc(r.price)}</b><span style="display:flex;gap:14px;align-items:center">${hotAsk(p,r,"","Hỏi căn này →")}<button type="button" class="ca" data-calc="${esc(String(hotNum(r)))}">Tính vay</button></span></div>`).join("");
+  const hr=hotRows(p); $("pdHotBox").hidden=!hr.length; $("pdHotT").textContent=hr.length+" căn giá tốt nhất tại "+p.name;
+  $("pdHot").innerHTML=hr.map(r=>`<div class="hr"><div><strong>${esc(r.type)} · ${esc(r.area)}</strong>${esc([r.floor&&("Tầng "+String(r.floor).replace(/^tầng\s*/i,"")), r.dir&&("Hướng "+r.dir)].filter(Boolean).join(" · "))}</div><b>${esc(r.price)}<small>Giá TT sớm</small></b><span style="display:flex;gap:14px;align-items:center">${hotAsk(p,r,"","Hỏi căn này →")}<button type="button" class="ca" data-calc="${esc(String(hotNum(r)))}">Tính vay</button></span></div>`).join("");
   renderPolicy(p); renderInfo(p); renderLoc(p); renderProg(p); setupCalc(p);
   const z=digits(P.zalo||P.phone), t0=digits(P.phone); $("pdDock").innerHTML=(t0?`<a class="btn line" href="tel:${t0}">${I.phone}Gọi ngay</a>`:"")+(z?`<a class="btn zalo" href="https://zalo.me/${z}" target="_blank" rel="noopener" data-zmsg="${esc(zaloMsg(p))}">Nhận bảng giá Zalo</a>`:"");
   const tel=digits(P.phone);
