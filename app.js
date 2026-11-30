@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id) || document.createElement("div");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const digits = p => { let d=String(p||"").replace(/\D/g,""); if(d.startsWith("84")&&d.length>=11) d="0"+d.slice(2); return d; };
 const fmtPhone = p => { const d=digits(p); return d.length===10 ? d.replace(/(\d{4})(\d{3})(\d{3})/,"$1 $2 $3") : d; };
-const safeUrl = u => /^https?:\/\//i.test(String(u||"").trim()) ? String(u).trim() : "";
+const safeUrl = u => { u=String(u||"").trim(); return /^https?:\/\//i.test(u)||/^\/img\/[\w.-]+$/.test(u) ? u : ""; };
 function img(u){ u=safeUrl(u); const m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/); return m ? `https://lh3.googleusercontent.com/d/${m[1]}=w1600` : u; }
 const lines = s => String(s||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
 const pairs = s => lines(s).map(l=>{ const i=l.indexOf("|"); return i<0 ? [l,""] : [l.slice(0,i).trim(), l.slice(i+1).trim()]; });
@@ -214,7 +214,7 @@ function renderLoc(p){
   $("pdMap").innerHTML=q?`<iframe title="Bản đồ ${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=14&output=embed"></iframe>`:"";
 }
 function renderProg(p){
-  const L=lines(p.prog), urls=L.filter(l=>/^https?:\/\//i.test(l)), txt=L.filter(l=>!/^https?:\/\//i.test(l));
+  const L=lines(p.prog), urls=L.filter(l=>/^(https?:\/\/|\/img\/)/i.test(l)), txt=L.filter(l=>!/^(https?:\/\/|\/img\/)/i.test(l));
   $("pdProgBox").hidden=!L.length; $("pdProgT").textContent="Tiến độ xây dựng "+p.name+(txt[0]?" · "+txt[0]:"");
   $("pdProgTxt").innerHTML=txt.slice(1).map(t=>`<li>${esc(t)}</li>`).join("");
   $("pdProgImg").innerHTML=urls.map(u=>`<a href="${esc(safeUrl(u))}"><img src="${esc(safeUrl(u))}" alt="Tiến độ ${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('a').remove()"></a>`).join("");
@@ -372,7 +372,7 @@ document.addEventListener("click", e=>{
 });
 
 /* nội dung chi tiết: tiện ích kèm ảnh, mặt bằng theo nhóm, thư viện ảnh */
-const parseRows = s => lines(s).map(l => { const p = l.split(/\s*\|\s*/); const last = (p[p.length-1]||"").trim(); const u = /^https?:\/\//i.test(last) ? p.pop().trim() : ""; return { u, parts: p.map(x=>x.trim()).filter(Boolean) }; });
+const parseRows = s => lines(s).map(l => { const p = l.split(/\s*\|\s*/); const last = (p[p.length-1]||"").trim(); const u = /^(https?:\/\/|\/img\/)/i.test(last) ? p.pop().trim() : ""; return { u, parts: p.map(x=>x.trim()).filter(Boolean) }; });
 const thumb = (u, w=520) => /^https:\/\/lh3\.googleusercontent\.com\/d\//.test(u) ? u.replace(/=w\d+$/, "=w"+w) : /^https:\/\/(cdn|server)\.g-hub\.vn\//i.test(u) ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=${w}&we&output=webp&q=82` : u;
 const big = u => /^https:\/\/lh3\.googleusercontent\.com\/d\//.test(u) ? u.replace(/=w\d+$/, "=w2600") : u;
 const pdfOrig = u => /#pdf$/.test(u) ? u.replace(/#pdf$/, "") : "";
