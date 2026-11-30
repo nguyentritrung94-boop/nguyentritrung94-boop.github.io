@@ -268,16 +268,16 @@ function renderHot(list){
   const box=document.getElementById("can-tot"); if(!box) return;
   const items=list.map((p,i)=>({p,i,r:hotRows(p)[0]})).filter(x=>x.r).sort((a,b)=>hotNum(a.r)-hotNum(b.r));
   box.hidden=!items.length;
-  /* lọc nhanh theo ngân sách + chỉ hiện 8 căn đầu (2 hàng đủ trên máy tính) */
+  /* lọc nhanh theo ngân sách; mỗi lựa chọn chỉ hiện 5 căn giá tốt nhất (anh Trung yêu cầu 30/11/2026) */
   const B=[["all","Tất cả",()=>true],["lt4","Dưới 4 tỷ",n=>n<4],["4-7","4 – 7 tỷ",n=>n>=4&&n<=7],["gt7","Trên 7 tỷ",n=>n>7&&n<1e9]].filter(([k,,f])=>k==="all"||items.some(x=>f(hotNum(x.r))));
-  let cur="all", open=matchMedia("(max-width:600px)").matches /* điện thoại: vuốt ngang, hiện đủ */; const LIM=8;
+  let cur="all", open=false; const LIM=5;
   const draw=()=>{ const f=B.find(b=>b[0]===cur)[2], cs=$("hotGrid").children; let n=0, tot=0;
-    for(const el of cs){ const ok=f(+el.dataset.n); if(ok) tot++; const show=ok&&(open||cur!=="all"||n<LIM); if(show) n++; el.hidden=!show; }
-    const m=$("hotMore"); m.hidden=open||cur!=="all"||tot<=LIM; m.textContent=`Xem thêm ${tot-LIM} căn`;
+    for(const el of cs){ const ok=f(+el.dataset.n); if(ok) tot++; const show=ok&&(open||n<LIM); if(show) n++; el.hidden=!show; }
+    const m=$("hotMore"); m.hidden=tot<=LIM; m.textContent="Xem thêm"; m.dataset.need="Muốn xem thêm căn giá tốt"+(cur==="all"?"":" ("+B.find(b=>b[0]===cur)[1]+")");
     $("hotF").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===cur)); };
   $("hotF").innerHTML=B.length>2?B.map(([k,t,f])=>`<button type="button" data-k="${k}">${t}<small>${items.filter(x=>f(hotNum(x.r))).length}</small></button>`).join(""):"";
-  $("hotF").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; cur=b.dataset.k; draw(); };
-  $("hotMore").onclick=()=>{ open=true; draw(); };
+  $("hotF").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; cur=b.dataset.k; open=false; draw(); };
+  /* Xem thêm → mở bảng điền thông tin (data-reg) */
   $("hotGrid").innerHTML=items.map(({p,i,r})=>{ const c=img(p.image); return `<div class="hc" data-n="${hotNum(r)}">
     <a class="hc-img" href="/${slug(p.name)}" data-i="${i}" style="${c?`background-image:url('${esc(c)}')`:""}"><span>${esc(r.type)}</span></a>
     <div class="hc-b"><a class="hc-p" href="/${slug(p.name)}" data-i="${i}">${esc(p.name)}</a>

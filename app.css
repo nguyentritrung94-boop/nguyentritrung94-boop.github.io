@@ -723,7 +723,9 @@ footer b{font-size:22px}
 .hot-f button[aria-pressed="true"] small{background:rgba(255,255,255,.2);color:#fff}
 .hc[hidden]{display:none!important}
 .hot-more{text-align:center;margin-top:22px}.hot-more .btn[hidden]{display:none}
-@media (max-width:600px){.hot-f{flex-wrap:nowrap;overflow-x:auto;margin:-8px -16px 16px;padding:0 16px;scrollbar-width:none}.hot-f button{flex:none}.hot-more{display:none}}
+/* 5 căn giá tốt xếp 1 hàng ngang trên máy tính (30/11/2026) */
+@media (min-width:601px){.hot-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.hot-grid .hc-b{padding:12px}.hot-grid .hc-t{font-size:15px}.hot-grid .hc-m{font-size:13px}.hot-grid .hc-pr{flex-direction:column;align-items:flex-start;gap:2px;margin:6px 0 10px}.hot-grid .hc-pr b{font-size:22px}.hot-grid .btn.zalo{font-size:12.5px;padding:10px 6px;white-space:normal;line-height:1.25;text-align:center}}
+@media (max-width:600px){.hot-f{flex-wrap:nowrap;overflow-x:auto;margin:-8px -16px 16px;padding:0 16px;scrollbar-width:none}.hot-f button{flex:none}.hot-more{margin-top:14px}}
 /* khối "Vì sao chọn Trung" (gộp Cam kết + Quan điểm + Quy trình) */
 .why-in{display:grid;grid-template-columns:minmax(260px,5fr) 7fr;gap:56px;align-items:center}
 .why-ph{margin:0;position:relative;border-radius:var(--r);overflow:hidden;box-shadow:var(--sh-h);aspect-ratio:4/5;background:var(--rose)}
