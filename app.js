@@ -262,7 +262,7 @@ const flr = f => { f=String(f||"").replace(/^tầng\s*/i,"").trim(); if(/^\d+x$/
 const hotRows = p => lines(p.hot).map(l=>{ const a=l.split(/\s*\|\s*/); return {type:a[0]||"",area:a[1]||"",floor:flr(a[2]),dir:a[3]||"",price:a[4]||""}; }).filter(r=>r.type&&r.price);
 const hotNum = r => parseFloat(String(r.price).replace(",","."))||1e9;
 const hotMeta = r => [r.area, r.floor&&("Tầng "+String(r.floor).replace(/^tầng\s*/i,"")), r.dir&&("Hướng "+r.dir)].filter(Boolean).join(" · ");
-const hotMsg = (p,r) => `Chào anh, em quan tâm căn ${r.type} ${r.area} tầng ${String(r.floor).replace(/^tầng\s*/i,"")} dự án ${p.name}, giá ${r.price}. Căn này còn không anh?`;
+const hotMsg = (p,r) => `Chào anh, em quan tâm căn ${r.type} ${r.area}${r.floor?" tầng "+r.floor:""}${r.dir?" hướng "+r.dir:""} dự án ${p.name}, giá ${r.price}. Căn này còn không anh?`;
 const hotAsk = (p,r,cls,txt) => { const z=digits(P.zalo||P.phone); return z?`<a class="${cls}" href="https://zalo.me/${z}" target="_blank" rel="noopener" data-zmsg="${esc(hotMsg(p,r))}">${txt}</a>`:""; };
 function renderHot(list){
   const box=document.getElementById("can-tot"); if(!box) return;
