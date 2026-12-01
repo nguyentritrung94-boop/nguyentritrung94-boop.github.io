@@ -176,9 +176,13 @@ $("zqGo").addEventListener("click", ()=>{ try{ navigator.clipboard.writeText(ZQ.
 function renderProjects(list){
   PROJECTS=list;
   const regs=["Tất cả",...new Set(list.map(regionOf))];
-  $("filters").innerHTML = regs.length>2 ? regs.map(r=>`<button type="button" data-r="${esc(r)}" aria-pressed="${r===region}">${esc(r)}</button>`).join("") : "";
+  const nReg=r=>r==="Tất cả"?list.length:list.filter(p=>regionOf(p)===r).length;
+  $("filters").innerHTML = regs.length>2 ? regs.map(r=>`<button type="button" data-r="${esc(r)}" aria-pressed="${r===region}">${esc(r)}<small>${nReg(r)}</small></button>`).join("") : "";
+  const allP=list.flatMap(prices); /* số liệu nhanh dưới tiêu đề (01/12/2026) */
+  $("pjStats").innerHTML=[[list.length,"dự án đang phân phối"],[regs.length-1,"tỉnh, thành"],allP.length?["từ "+fmtTy(Math.min(...allP)),"giá thanh toán sớm"]:null,["70%","ngân hàng cho vay đến"]].filter(Boolean).map(([b,t])=>`<div><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("");
   $("budget").innerHTML = list.some(p=>prices(p).length) ? `<span>Ngân sách</span>`+BUDGETS.map((b,k)=>`<button type="button" data-b="${k}" aria-pressed="${k===budget}">${b[0]}</button>`).join("") : "";
   const shown=list.map((p,i)=>({p,i})).filter(x=>(region==="Tất cả"||regionOf(x.p)===region)&&inBudget(x.p));
+  $("pjCount").innerHTML=`Đang hiển thị <b>${shown.length}</b> / ${list.length} dự án`;
   $("projects").innerHTML = shown.length ? shown.map(({p,i})=>{
     const cover=img(p.image); const tags=[p.badge?`<span class="hot">${esc(p.badge)}</span>`:"", (p.type&&!p.badge)?`<span>${esc(p.type.split("·")[0].trim())}</span>`:"", p.handover?`<span class="gold">Bàn giao ${esc(p.handover.replace(/^dự kiến\s*/i,""))}</span>`:""].join("");
     return `<a class="card" href="/${slug(p.name)}" data-i="${i}" aria-label="Xem chi tiết ${esc(p.name)}">
@@ -275,7 +279,7 @@ function renderHot(list){
   const B=[["all","Tất cả",()=>true],["lt4","Dưới 4 tỷ",n=>n<4],["4-7","4 – 7 tỷ",n=>n>=4&&n<=7],["gt7","Trên 7 tỷ",n=>n>7&&n<1e9]].filter(([k,,f])=>k==="all"||items.some(x=>f(hotNum(x.r))));
   let cur="all", open=false; const LIM=5;
   const draw=()=>{ const f=B.find(b=>b[0]===cur)[2], cs=$("hotGrid").children; let n=0, tot=0;
-    for(const el of cs){ const ok=f(+el.dataset.n); if(ok) tot++; const show=ok&&(open||n<LIM); if(show) n++; el.hidden=!show; }
+    for(const el of cs){ const ok=f(+el.dataset.n); if(ok) tot++; const show=ok&&(open||n<LIM); el.classList.toggle("top",show&&n===0); if(show) n++; el.hidden=!show; }
     const m=$("hotMore"); m.hidden=tot<=LIM; m.textContent="Xem thêm"; m.dataset.need="Muốn xem thêm căn giá tốt"+(cur==="all"?"":" ("+B.find(b=>b[0]===cur)[1]+")");
     $("hotF").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===cur)); };
   $("hotF").innerHTML=B.length>2?B.map(([k,t,f])=>`<button type="button" data-k="${k}">${t}<small>${items.filter(x=>f(hotNum(x.r))).length}</small></button>`).join(""):"";
