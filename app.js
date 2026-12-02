@@ -350,7 +350,7 @@ function openProject(i, fromRoute){
   if(!pd.open){ if(pd.showModal) pd.showModal(); else pd.setAttribute("open",""); }
   buildToc(); pd.querySelector(".pd-in").scrollTop=0;
   const h="/"+slug(p.name); if(!fromRoute && curSlug()!==slug(p.name)){ history.pushState({pd:1},"",h); PUSHED=true; }
-  if(!fromRoute){ const al=(pairs(p.info).find(([k])=>/tên trước đây|tên gọi khác/i.test(k))||[])[1]||""; const w=p.name.split(" ")[0]; const nm=al&&al!==p.name?`${al} (${al.split(" ")[0]===w?p.name.slice(w.length).trim():p.name})`:p.name; document.title=nm+" – bảng giá, mặt bằng, chính sách | ChọnCăn"; }
+  if(!fromRoute){ const al=(pairs(p.info).find(([k])=>/tên trước đây|tên gọi khác/i.test(k))||[])[1]||""; const w=p.name.split(" ")[0]; const other=pairs(p.info).some(([k])=>/tên gọi khác/i.test(k)); const nm=al&&al!==p.name&&other?`${p.name} (${al})`:al&&al!==p.name?`${al} (${al.split(" ")[0]===w?p.name.slice(w.length).trim():p.name})`:p.name; document.title=nm+" – bảng giá, mặt bằng, chính sách | ChọnCăn"; }
 }
 const slug=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/gi,"d").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 function hideProject(){ if(pd.open){ if(pd.close) pd.close(); else pd.removeAttribute("open"); } document.title=BASE_TITLE; }
