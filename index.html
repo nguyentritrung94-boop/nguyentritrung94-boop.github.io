@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="/app.css?v=t4te62">
+<link rel="stylesheet" href="/app.css?v=fd1v74">
 </head>
 <body>
 
@@ -98,19 +98,22 @@
         <p class="lead">Nhập giá căn và phương án vay để xem số tiền trả hằng tháng. Số liệu tham khảo, ngân hàng báo chính xác khi duyệt hồ sơ.</p></div></div>
       <div class="loan reveal">
         <form id="loanForm" novalidate>
+          <label class="w">Dự án<span class="box sel"><select id="ln-proj" aria-label="Chọn dự án"><option value="">Tự nhập thông tin</option></select></span></label>
+          <p class="ln-pol w" id="ln-pol" hidden></p>
           <label class="w">Giá căn<span class="box"><input id="ln-price" inputmode="decimal" value="10"><span>tỷ</span></span></label>
           <label>Vay ngân hàng<span class="box"><input id="ln-ltv" inputmode="numeric" value="60"><span>%</span></span></label>
           <label>Thời hạn<span class="box"><input id="ln-yrs" inputmode="numeric" value="25"><span>năm</span></span></label>
           <label>Lãi suất<span class="box"><input id="ln-rate" inputmode="decimal" value="9,5"><span>%/năm</span></span></label>
-          <label>Ân hạn gốc<span class="box"><input id="ln-grace" inputmode="numeric" value="0"><span>tháng</span></span></label>
+          <label>Ân hạn gốc<span class="box"><input id="ln-grace" inputmode="numeric" value="24"><span>tháng</span></span></label>
+          <label class="w">Chủ đầu tư hỗ trợ lãi 0%<span class="box"><input id="ln-sup" inputmode="numeric" value="0"><span>tháng</span></span></label>
         </form>
         <div class="res" aria-live="polite">
-          <div><small>Tháng đầu trả khoảng</small><div class="big" id="ln-first">–</div></div>
+          <div><small id="ln-firstL">Tháng đầu trả khoảng</small><div class="big" id="ln-first">–</div><span class="ln-sub" id="ln-firstS"></span></div>
           <div class="row">
             <div><small>Vốn tự có</small><b id="ln-own">–</b></div>
             <div><small>Số tiền vay</small><b id="ln-loan">–</b></div>
-            <div><small>Trả đều mỗi tháng</small><b id="ln-eq">–</b></div>
-            <div><small>Tổng lãi (dư nợ giảm dần)</small><b id="ln-int">–</b></div>
+            <div><small id="ln-eqL">Từ tháng 25 trả khoảng</small><b id="ln-eq">–</b></div>
+            <div><small id="ln-intL">Tổng lãi khách trả</small><b id="ln-int">–</b></div>
           </div>
           <p>Tính theo dư nợ giảm dần. Mỗi dự án có chính sách hỗ trợ lãi suất, ân hạn gốc khác nhau — để lại số điện thoại để nhận phương án vay chi tiết.</p>
           <a class="btn gold" href="#nhan-thong-tin" data-need="Cần vay ngân hàng">Nhận phương án vay chi tiết</a>
@@ -264,6 +267,6 @@
   <div class="lb-zoom"><button type="button" id="lbOut" aria-label="Thu nhỏ">−</button><button type="button" id="lbIn" aria-label="Phóng to">+</button></div>
 </dialog>
 
-<script src="/app.js?v=4ciimz"></script>
+<script src="/app.js?v=1qcasb3"></script>
 </body>
 </html>

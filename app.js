@@ -174,7 +174,7 @@ $("zqForm").addEventListener("submit", async e=>{
 });
 $("zqGo").addEventListener("click", ()=>{ try{ navigator.clipboard.writeText(ZQ.msg).then(()=>toast("Đã chép sẵn tin nhắn — dán vào Zalo để gửi"),()=>{}); }catch(err){} });
 function renderProjects(list){
-  PROJECTS=list;
+  PROJECTS=list; fillLoanProjects(list);
   const regs=["Tất cả",...new Set(list.map(regionOf))];
   const nReg=r=>r==="Tất cả"?list.length:list.filter(p=>regionOf(p)===r).length;
   $("filters").innerHTML = regs.length>2 ? regs.map(r=>`<button type="button" data-r="${esc(r)}" aria-pressed="${r===region}">${esc(r)}<small>${nReg(r)}</small></button>`).join("") : "";
@@ -458,11 +458,40 @@ lbStage.addEventListener("pointerup", endPtr); lbStage.addEventListener("pointer
 const num = id => { const v=parseFloat(String($(id).value).replace(/\s/g,"").replace(",",".")); return isFinite(v)?v:0; };
 const money = v => { const m=v/1e6; if(!isFinite(m)||m<=0) return "–"; return m>=1000 ? (m/1000).toFixed(2).replace(/\.?0+$/,"").replace(".",",")+" tỷ" : Math.round(m).toLocaleString("vi-VN")+" triệu"; };
 function loan(){
-  const price=num("ln-price")*1e9, P=price*Math.min(100,num("ln-ltv"))/100, n=Math.max(1,Math.round(num("ln-yrs")*12)), r=num("ln-rate")/1200, g=Math.min(Math.round(num("ln-grace")),n-1);
-  const first = g>0 ? P*r : P/(n-g)+P*r;
-  let tot=0, bal=P; for(let k=0;k<n;k++){ tot+=bal*r; if(k>=g) bal-=P/(n-g); }
-  const left=n-g, eq = g>0 ? P*r : (r===0 ? P/left : P*r/(1-Math.pow(1+r,-left)));
-  $("ln-first").textContent=money(first); $("ln-own").textContent=money(price-P); $("ln-loan").textContent=money(P); $("ln-eq").textContent=money(eq); $("ln-int").textContent=money(tot);
+  const price=num("ln-price")*1e9, P=price*Math.min(100,num("ln-ltv"))/100, n=Math.max(1,Math.round(num("ln-yrs")*12)), r=num("ln-rate")/1200, g=Math.max(0,Math.min(Math.round(num("ln-grace")),n-1)), sp=Math.max(0,Math.min(Math.round(num("ln-sup")),n));
+  /* dư nợ giảm dần; ân hạn gốc g tháng (chỉ trả lãi); CĐT hỗ trợ lãi 0% sp tháng đầu */
+  const pay=[]; let bal=P, tot=0, sup=0; for(let k=0;k<n;k++){ const it=bal*r, pr=k>=g?P/(n-g):0; if(k<sp) sup+=it; else tot+=it; pay.push((k<sp?0:it)+pr); bal-=pr; }
+  const nz=pay.findIndex(v=>v>1);
+  if(pay[0]<=1&&nz>0){ $("ln-firstL").textContent=nz+" tháng đầu khách trả"; $("ln-first").textContent="0 đồng"; $("ln-firstS").textContent="Chủ đầu tư hỗ trợ lãi"+(g>=nz?", ân hạn gốc":"")+" · tiết kiệm "+money(sup); }
+  else { $("ln-firstL").textContent="Tháng đầu trả khoảng"; $("ln-first").textContent=money(pay[0]); $("ln-firstS").textContent=g>0?"Ân hạn gốc "+g+" tháng: chỉ trả lãi":""; }
+  const k2=nz>0&&pay[0]<=1?nz:g; $("ln-eqL").textContent="Từ tháng "+(k2+1)+" trả khoảng"+(k2<g?" (chỉ trả lãi)":""); $("ln-eq").textContent=money(pay[Math.min(k2,n-1)]);
+  $("ln-own").textContent=money(price-P); $("ln-loan").textContent=money(P); $("ln-int").textContent=money(tot);
+}
+/* chọn dự án → điền theo chính sách bán hàng (Sheet cột loan: "tỷ lệ vay | lãi suất | hỗ trợ") */
+const monthsTo = (y,m) => { const d=new Date(); return Math.max(0,(y-d.getFullYear())*12+(m-(d.getMonth()+1))); };
+const handoverM = p => { const h=String(p.handover||""), q=h.match(/quý\s*(IV|III|II|I|[1-4])\s*[\/\-]?\s*(20\d\d)/i), mm=h.match(/(\d{1,2})\s*\/\s*(20\d\d)/), y=h.match(/(20\d\d)/);
+  if(q){ const Q={I:1,II:2,III:3,IV:4}[q[1].toUpperCase()]||+q[1]; return monthsTo(+q[2],Q*3); } if(mm) return monthsTo(+mm[2],+mm[1]); if(y) return monthsTo(+y[1],12); const i=pairs(p.info).find(([k])=>/bàn giao/i.test(k)); return i&&!/bàn giao/i.test(h)?handoverM({handover:i[1]}):0; };
+let EST=0;
+const supMonths = (p,t) => { let m;
+  if((m=t.match(/(\d+)\s*tháng\s*sau\s*(bàn giao|nhận nhà)/i))) return handoverM(p)+ +m[1];
+  if((m=t.match(/đến\s*(?:ngày\s*)?(\d{1,2})\/(\d{1,2})\/(20\d\d)/i))) return monthsTo(+m[3],+m[2]);
+  if((m=t.match(/đến\s*(?:tháng\s*)?(\d{1,2})\/(20\d\d)/i))) return monthsTo(+m[2],+m[1]);
+  if((m=t.match(/(\d+)\s*tháng/i))) return +m[1];
+  if(/khi\s*(bàn giao|nhận nhà)/i.test(t)) return handoverM(p)||(EST=24);
+  return 0; };
+function fillLoanProjects(list){
+  const sel=$("ln-proj"); if(!sel) return; const cur=sel.value;
+  const L=list.filter(p=>String(p.loan||"").trim()&&(hotRows(p).length||prices(p).length));
+  sel.innerHTML='<option value="">Tự nhập thông tin</option>'+L.map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join(""); sel.value=cur;
+  sel.onchange=()=>{ const p=L.find(x=>x.name===sel.value), pol=$("ln-pol");
+    if(!p){ pol.hidden=true; return; }
+    const a=String(p.loan).split(/\s*\|\s*/), note=a[2]||"", h=hotRows(p)[0], pr=h?hotNum(h):Math.min(...prices(p));
+    EST=0; const sp=/0\s*%/.test(note)?supMonths(p,note):0;
+    $("ln-price").value=String(pr).replace(".",","); $("ln-ltv").value=parseFloat(a[0])||70; $("ln-rate").value=a[1]||"9,5";
+    $("ln-sup").value=sp; $("ln-grace").value=Math.max(sp,24);
+    pol.innerHTML=`<b>Chính sách ${esc(p.name)}:</b> vay đến ${esc(parseFloat(a[0])||70)}%${note?" · "+esc(note):""}. Giá căn rẻ nhất đang mở bán${h?" ("+esc(h.type)+")":""}.${EST?" Thời gian hỗ trợ lãi ước tính "+EST+" tháng vì chưa có ngày bàn giao.":""}`; pol.hidden=false;
+    const need=document.querySelector('#tinh-vay [data-need]'); if(need) need.dataset.need="Cần phương án vay dự án "+p.name;
+    loan(); };
 }
 $("loanForm").addEventListener("input", loan); $("loanForm").addEventListener("submit", e=>e.preventDefault()); loan();
 
