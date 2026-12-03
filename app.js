@@ -173,6 +173,71 @@ $("zqForm").addEventListener("submit", async e=>{
   finally{ btn.disabled=false; btn.textContent=(ZQ_TXT[ZQ.mode]||ZQ_TXT.zalo).b; }
 });
 $("zqGo").addEventListener("click", ()=>{ try{ navigator.clipboard.writeText(ZQ.msg).then(()=>toast("Đã chép sẵn tin nhắn — dán vào Zalo để gửi"),()=>{}); }catch(err){} });
+
+/* khung nhận bảng giá đầy đủ ngay trong trang dự án — khách chỉ cần SĐT + tên (03/12/2026) */
+function renderLead(p){
+  const n=hotRows(p).length, soon=/sắp/i.test(p.badge||"");
+  $("pdLead").innerHTML=`<div><h4>Nhận bảng giá đầy đủ ${esc(p.name)}</h4><ul>
+    <li>${soon?"Thông tin giá và chính sách ngay khi mở bán":"Bảng giá toàn bộ căn đang mở bán"+(n?", không chỉ "+n+" căn ở trên":"")}</li>
+    <li>Chính sách, ưu đãi và hỗ trợ lãi suất mới nhất</li>
+    <li>Mặt bằng, dòng tiền thanh toán theo căn anh chị chọn</li></ul></div>
+  <form id="plForm" novalidate><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Số điện thoại" aria-label="Số điện thoại">
+    <input name="name" autocomplete="name" placeholder="Họ và tên" aria-label="Họ và tên">
+    <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+    <p class="err" hidden></p><button class="btn zalo" type="submit">Gửi cho tôi qua Zalo</button>
+    <p class="pl-s">Chỉ dùng để gửi bảng giá và tư vấn, không chia sẻ cho bên thứ ba.</p></form>`;
+}
+document.addEventListener("submit", async e=>{
+  if(e.target.id!=="plForm") return; e.preventDefault();
+  const fm=e.target, f=new FormData(fm), err=fm.querySelector(".err"), btn=fm.querySelector("button");
+  const phone=digits(f.get("phone")), name=String(f.get("name")||"").trim(); err.hidden=true;
+  if(!/^0\d{9,10}$/.test(phone)){ err.textContent="Số điện thoại chưa đúng, anh chị kiểm tra lại giúp."; err.hidden=false; fm.elements.phone.focus(); return; }
+  if(!name){ err.textContent="Anh chị nhập giúp họ và tên."; err.hidden=false; fm.elements.name.focus(); return; }
+  btn.disabled=true; btn.textContent="Đang gửi…";
+  try{
+    const r=await fetch(API,{method:"POST",body:JSON.stringify({action:"lead",name,phone,project:CUR_PROJ,message:"Xin bảng giá đầy đủ (khung Nhận bảng giá đầy đủ trên trang dự án)",website:f.get("website")})});
+    const j=await r.json(); if(!j.ok) throw new Error(j.error);
+    const z=digits(P.zalo||P.phone), msg=`Chào anh, em là ${name}, quan tâm dự án ${CUR_PROJ}. Anh gửi em bảng giá đầy đủ, mặt bằng và chính sách mới nhất nhé. SĐT của em: ${phone}.`;
+    fm.outerHTML=`<div class="pl-done"><b>Đã nhận thông tin</b><span>Chuyên viên sẽ gửi bảng giá qua Zalo số ${esc(fmtPhone(phone))} trong ít phút.</span>${z?`<a class="btn zalo" id="plGo" href="https://zalo.me/${z}" target="_blank" rel="noopener">Mở Zalo nhắn ngay</a>`:""}</div>`;
+    const go=$("plGo"); if(go) go.addEventListener("click",()=>{ try{ navigator.clipboard.writeText(msg).then(()=>toast("Đã chép sẵn tin nhắn — dán vào Zalo để gửi"),()=>{}); }catch(x){} });
+  }catch(x){ err.textContent=P.phone?`Chưa gửi được. Anh chị gọi trực tiếp ${fmtPhone(P.phone)} giúp tôi.`:"Chưa gửi được, anh chị thử lại sau ít phút."; err.hidden=false; btn.disabled=false; btn.textContent="Gửi cho tôi qua Zalo"; }
+});
+
+/* so sánh dự án (03/12/2026) */
+let CMP=[];
+const cmpBest = p => { const h=hotRows(p).slice().sort((a,b)=>hotNum(a)-hotNum(b))[0]; if(h) return {v:hotNum(h), t:fmtTy(hotNum(h)), s:[h.type,h.area.split("·")[0].trim()].filter(Boolean).join(" · ")}; const a=prices(p); return a.length?{v:Math.min(...a), t:"từ "+fmtTy(Math.min(...a)), s:""}:null; };
+const cmpInfo = (p, re) => ((pairs(p.info).find(([k])=>re.test(k))||[])[1]||"");
+function renderCompare(){
+  if(!PROJECTS.length) return;
+  const names=PROJECTS.map(p=>p.name);
+  try{ const q=sessionStorage.getItem("cmp1"); if(q){ sessionStorage.removeItem("cmp1"); CMP=[q,...CMP.filter(x=>x!==q)].slice(0,3); window.__cmpGo=1; setTimeout(()=>{ window.__cmpGo=0; },5000); } }catch(x){}
+  CMP=CMP.filter(n=>names.includes(n));
+  if(CMP.filter(Boolean).length<2){ const def=PROJECTS.filter(p=>cmpBest(p)&&!/sắp/i.test(p.badge||"")).sort((a,b)=>cmpBest(a).v-cmpBest(b).v).map(p=>p.name); const have=CMP.filter(Boolean); CMP=[...have,...def.filter(n=>!have.includes(n))].slice(0,have.length?2:3); }
+  $("cmpPick").innerHTML=[0,1,2].map(k=>`<select data-k="${k}" aria-label="Dự án thứ ${k+1}"><option value="">${k<2?"Chọn dự án":"+ Thêm dự án (không bắt buộc)"}</option>${names.map(n=>`<option${CMP[k]===n?" selected":""}>${esc(n)}</option>`).join("")}</select>`).join("");
+  const L=CMP.map(n=>PROJECTS.find(p=>p.name===n)).filter(Boolean);
+  if(!L.length){ $("cmp").innerHTML=`<tbody><tr><td>Chọn dự án để so sánh.</td></tr></tbody>`; return; }
+  $("cmp").style.minWidth=(100+L.length*175)+"px";
+  const best=L.map(cmpBest), lo=Math.min(...best.filter(Boolean).map(b=>b.v));
+  const loan=p=>String(p.loan||"").split(/\s*\|\s*/);
+  const row=(h,f)=>`<tr><th scope="row">${h}</th>${L.map(f).join("")}</tr>`;
+  const td=v=>`<td>${v?esc(v):"<small>Đang cập nhật</small>"}</td>`;
+  $("cmp").innerHTML=`<thead><tr><th></th>${L.map(p=>`<th scope="col">${img(p.image)?`<img src="${esc(img(p.image))}" alt="" loading="lazy">`:""}<b>${esc(p.name)}</b></th>`).join("")}</tr></thead><tbody>
+  ${row("Căn rẻ nhất",(p,k)=>{ const b=best[k]; return b?`<td class="${L.length>1&&b.v===lo?"best":""}"><span class="pr">${esc(b.t)}</span>${b.s?`<small>${esc(b.s)}</small>`:""}${L.length>1&&b.v===lo?`<span class="tag">Rẻ nhất</span>`:""}</td>`:`<td><small>Chưa có giá – liên hệ</small></td>`; })}
+  ${row("Giá theo loại căn",p=>td((p.price||"").split(/\s*·\s*/).join(" · ")))}
+  ${row("Trạng thái",p=>td(p.badge))}
+  ${row("Vị trí",p=>td([p.location,regionOf(p)].filter(Boolean).filter((x,k,a)=>!(k&&a[0].includes(x))).join(" · ")))}
+  ${row("Loại sản phẩm",p=>td(p.type))}
+  ${row("Vốn ban đầu",p=>td(p.von))}
+  ${row("Ngân hàng cho vay",p=>td(parseFloat(loan(p)[0])?"Đến "+parseFloat(loan(p)[0])+"% giá trị căn":""))}
+  ${row("Hỗ trợ lãi suất",p=>td(loan(p)[2]||""))}
+  ${row("Bàn giao",p=>td(p.handover))}
+  ${row("Pháp lý",p=>td(p.legal))}
+  ${row("Chủ đầu tư",p=>td(cmpInfo(p,/chủ đầu tư/i)))}
+  ${row("",p=>`<td><div class="acts2"><a class="btn line" href="/${slug(p.name)}" data-open="${esc(slug(p.name))}">Xem chi tiết</a>${zaloBtn(p)}</div></td>`)}
+  </tbody>`;
+}
+$("cmpPick").addEventListener("change", e=>{ const s=e.target.closest("select"); if(!s) return; CMP[+s.dataset.k]=s.value; CMP=[...CMP]; renderCompare(); });
+$("pdCmp").addEventListener("click", e=>{ e.preventDefault(); const n=CUR_PROJ; CMP=[n,...CMP.filter(x=>x&&x!==n)].slice(0,3); renderCompare(); try{ if(document.querySelector(".seo-proj")) sessionStorage.setItem("cmp1",n); }catch(x){} PUSHED=false; goHome("#so-sanh"); $("so-sanh").scrollIntoView(); });
 function renderProjects(list){
   PROJECTS=list; fillLoanProjects(list);
   const regs=["Tất cả",...new Set(list.map(regionOf))];
@@ -192,7 +257,7 @@ function renderProjects(list){
     : budget ? `<p class="lead">Chưa có dự án trong mức ngân sách này — liên hệ để được tư vấn căn phù hợp.</p>` : `<p class="lead">Danh sách dự án đang được cập nhật.</p>`;
   $("lf-project").innerHTML=`<option value="">Chưa chọn, cần tư vấn</option>`+list.map(p=>`<option>${esc(p.name)}</option>`).join("");
   $("footProj").innerHTML=list.map((p,i)=>`<a href="/${slug(p.name)}" data-i="${i}">${esc(p.name)}</a>`).join("");
-  observe(); renderStats(); renderHero(list); renderHot(list);
+  observe(); renderStats(); renderHero(list); renderHot(list); renderCompare();
 }
 /* chính sách: "@ ghi chú", "+ ưu đãi", còn lại "Tên | Nổi bật | Mốc: giá trị; Mốc: giá trị" */
 function renderPolicy(p){
@@ -331,7 +396,7 @@ function openProject(i, fromRoute){
   renderRich(p);
   const hr=hotRows(p); $("pdHotBox").hidden=!hr.length; $("pdHotT").textContent=hr.length+" căn giá tốt nhất tại "+p.name;
   $("pdHot").innerHTML=hr.map(r=>`<div class="hr"><div><strong>${esc(r.type)} · ${esc(r.area)}</strong>${esc([r.floor&&("Tầng "+String(r.floor).replace(/^tầng\s*/i,"")), r.dir&&("Hướng "+r.dir)].filter(Boolean).join(" · "))}</div><b>${esc(r.price)}<small>Giá TT sớm</small></b><span style="display:flex;gap:14px;align-items:center">${hotAsk(p,r,"","Hỏi căn này →")}<button type="button" class="ca" data-calc="${esc(String(hotNum(r)))}">Tính vay</button></span></div>`).join("");
-  renderPolicy(p); renderInfo(p); renderLoc(p); renderProg(p); setupCalc(p);
+  renderPolicy(p); renderInfo(p); renderLoc(p); renderProg(p); setupCalc(p); renderLead(p);
   const z=digits(P.zalo||P.phone), t0=digits(P.phone); $("pdDock").innerHTML=(t0?`<a class="btn line" href="tel:${t0}">${I.phone}Gọi ngay</a>`:"")+(z?`<a class="btn zalo" href="https://zalo.me/${z}" target="_blank" rel="noopener" data-zmsg="${esc(zaloMsg(p))}">Nhận bảng giá Zalo</a>`:"");
   const tel=digits(P.phone);
   const segs=String(p.price||"").split(/\s*·\s*/).map(x=>x.match(/^(.+?)\s+từ\s+(.+)$/i)).filter(Boolean);
@@ -507,7 +572,7 @@ function observe(){
 const top_=$("top"); const onScroll=()=>top_.classList.toggle("solid", scrollY>60); addEventListener("scroll", onScroll, {passive:true}); onScroll();
 
 /* tải dữ liệu từ Google Sheet */
-function apply(d){ const X=window.__PREVIEW; if(X){ d.projects=d.projects||[]; d.projects.forEach(p=>Object.assign(p,X[p.name]||{})); Object.entries(X).forEach(([n,o])=>{ if(o.__new && !d.projects.some(p=>p.name===n)) d.projects.push(Object.assign({name:n},o)); }); } renderProjects(d.projects||[]); renderVideos(d.videos||[]); renderProfile(d.profile||{}); renderHot(d.projects||[]); observe(); route(); }
+function apply(d){ const X=window.__PREVIEW; if(X){ d.projects=d.projects||[]; d.projects.forEach(p=>Object.assign(p,X[p.name]||{})); Object.entries(X).forEach(([n,o])=>{ if(o.__new && !d.projects.some(p=>p.name===n)) d.projects.push(Object.assign({name:n},o)); }); } renderProjects(d.projects||[]); renderVideos(d.videos||[]); renderProfile(d.profile||{}); renderHot(d.projects||[]); renderCompare(); observe(); route(); if(window.__cmpGo) [350,1200].forEach(ms=>setTimeout(()=>$("so-sanh").scrollIntoView({behavior:"instant"}),ms)); }
 async function load(){
   let cache=null; try{ cache=JSON.parse(localStorage.getItem("site-cache-v2")||"null"); }catch(e){}
   if(cache) apply(cache);
