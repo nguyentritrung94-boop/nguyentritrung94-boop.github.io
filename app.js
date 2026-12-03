@@ -270,6 +270,11 @@ document.addEventListener("submit", async e=>{
     fm.outerHTML=`<div class="al-done"><b>Đã đăng ký nhận tin</b><span>Khi ${projs.length===1?esc(projs[0]):"dự án anh chị chọn"} có căn giá tốt hoặc chính sách mới, chuyên viên sẽ nhắn Zalo số ${esc(fmtPhone(phone))}.</span></div>`;
   }catch(x){ err.textContent=P.phone?`Chưa gửi được. Anh chị gọi trực tiếp ${fmtPhone(P.phone)} giúp tôi.`:"Chưa gửi được, anh chị thử lại sau ít phút."; err.hidden=false; btn.disabled=false; btn.textContent="Đăng ký nhận tin"; }
 });
+
+/* chủ đầu tư: tên gọn để lọc */
+const DEV_NAME={masterise:"Masterise Homes",vinhomes:"Vinhomes",gamuda:"Gamuda Land",mik:"MIK Group",sunshine:"Sunshine Group",alumi:"Xuân Cầu Holdings",iconia:"MIC"};
+const devOf = p => { const k=themeOf(p); if(DEV_NAME[k]) return DEV_NAME[k]; const v=((pairs(p.info).find(([k])=>/chủ đầu tư/i.test(k))||[])[1]||"").split(/\s*[·(]/)[0].trim(); return v||"Khác"; };
+let dev="";
 function renderProjects(list){
   PROJECTS=list; fillLoanProjects(list);
   const regs=["Tất cả",...new Set(list.map(regionOf))];
@@ -278,11 +283,13 @@ function renderProjects(list){
   const allP=list.flatMap(prices); /* số liệu nhanh dưới tiêu đề (01/12/2026) */
   $("pjStats").innerHTML=[[list.length,"dự án đang phân phối"],[regs.length-1,"tỉnh, thành"],allP.length?["từ "+fmtTy(Math.min(...allP)),"giá thanh toán sớm"]:null,["70%","ngân hàng cho vay đến"]].filter(Boolean).map(([b,t])=>`<div><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("");
   $("budget").innerHTML = list.some(p=>prices(p).length) ? `<span>Ngân sách</span>`+BUDGETS.map((b,k)=>`<button type="button" data-b="${k}" aria-pressed="${k===budget}">${b[0]}</button>`).join("") : "";
-  const shown=list.map((p,i)=>({p,i})).filter(x=>(region==="Tất cả"||regionOf(x.p)===region)&&inBudget(x.p));
+  const devs=[...new Set(list.map(devOf))].map(n=>[n,list.filter(p=>devOf(p)===n).length]).sort((a,b)=>b[1]-a[1]);
+  $("devStrip").innerHTML=devs.length>1?[["",list.length,"Tất cả"],...devs.map(([n,c])=>[n,c,n])].map(([v,c,lbl])=>`<button type="button" data-dev="${esc(v)}" aria-pressed="${v===dev}"><b>${esc(lbl)}</b><small>${c} dự án</small></button>`).join(""):"";
+  const shown=list.map((p,i)=>({p,i})).filter(x=>(region==="Tất cả"||regionOf(x.p)===region)&&inBudget(x.p)&&(!dev||devOf(x.p)===dev));
   $("pjCount").innerHTML=`Đang hiển thị <b>${shown.length}</b> / ${list.length} dự án`;
   $("projects").innerHTML = shown.length ? shown.map(({p,i})=>{
     const cover=img(p.image); const tags=[p.badge?`<span class="hot">${esc(p.badge)}</span>`:"", (p.type&&!p.badge)?`<span>${esc(p.type.split("·")[0].trim())}</span>`:"", p.handover?`<span class="gold">Bàn giao ${esc(p.handover.replace(/^dự kiến\s*/i,""))}</span>`:""].join("");
-    return `<a class="card" href="/${slug(p.name)}" data-i="${i}" aria-label="Xem chi tiết ${esc(p.name)}">
+    return `<a class="card reveal" style="--d:${(shown.findIndex(x=>x.i===i)%3)*110}ms" href="/${slug(p.name)}" data-i="${i}" aria-label="Xem chi tiết ${esc(p.name)}">
       ${cover?`<img src="${esc(cover)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">`:`<div class="ph"></div>`}
       <div class="tags">${tags}</div>
       <div class="txt"><h3>${esc(p.name)}</h3>${p.location?`<div class="loc">${I.pin}<span>${esc(p.location)}</span></div>`:""}<div class="price">${priceTxt(p)}</div>${vonTxt(p)}<span class="more">Xem chi tiết ${I.arrow}</span></div></a>`;}).join("")
@@ -414,8 +421,12 @@ function renderVideos(list){
 
 /* chi tiết dự án */
 const pd=$("pd");
+
+/* tông màu trang dự án theo chủ đầu tư (03/12/2026) */
+const themeOf = p => { const s=(((pairs(p.info).find(([k])=>/chủ đầu tư/i.test(k))||[])[1]||"")+" "+p.name).toLowerCase();
+  return /gamuda/.test(s)?"gamuda":/vinhomes|vingroup/.test(s)?"vinhomes":/masterise|masteri|lumière|lumiere/.test(s)?"masterise":/sunshine/.test(s)?"sunshine":/xuân cầu|edge|alumi/.test(s)?"alumi":/\bmic\b|iconia/.test(s)?"iconia":/mik/.test(s)?"mik":""; };
 function openProject(i, fromRoute){
-  const p=PROJECTS[i]; if(!p) return; CUR_PROJ=p.name;
+  const p=PROJECTS[i]; if(!p) return; CUR_PROJ=p.name; const th=themeOf(p); if(th) pd.dataset.th=th; else delete pd.dataset.th;
   $("pdImg").src=img(p.image)||""; $("pdImg").alt="Phối cảnh "+p.name; $("pdTitle").textContent=p.name;
   const f=[["Tên dự án",p.name],["Vị trí",p.location],["Khu vực",regionOf(p)],["Loại sản phẩm",p.type],["Pháp lý",p.legal],["Bàn giao",p.handover]].filter(x=>x[1]);
   $("pdSub1").textContent="Tổng quan dự án "+p.name;
@@ -463,6 +474,7 @@ document.addEventListener("click", e=>{ const c=e.target.closest("[data-open]");
 $("pdOthers").addEventListener("click", e=>{ const c=e.target.closest("[data-i]"); if(c){ e.preventDefault(); openProject(+c.dataset.i); } });
 $("projects").addEventListener("click", e=>{ const c=e.target.closest("[data-i]"); if(c){ e.preventDefault(); openProject(+c.dataset.i); } });
 $("footProj").addEventListener("click", e=>{ const c=e.target.closest("[data-i]"); if(c){ e.preventDefault(); openProject(+c.dataset.i); } });
+$("devStrip").addEventListener("click", e=>{ const b=e.target.closest("[data-dev]"); if(b){ dev=b.dataset.dev===dev?"":b.dataset.dev; renderProjects(PROJECTS); } });
 $("filters").addEventListener("click", e=>{ const b=e.target.closest("[data-r]"); if(b){ region=b.dataset.r; renderProjects(PROJECTS); } });
 $("budget").addEventListener("click", e=>{ const b=e.target.closest("[data-b]"); if(b){ budget=+b.dataset.b; renderProjects(PROJECTS); } });
 $("pdClose").addEventListener("click", ()=>{ PUSHED=false; goHome("#du-an"); $("du-an").scrollIntoView(); });
