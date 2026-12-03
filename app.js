@@ -238,6 +238,38 @@ function renderCompare(){
 }
 $("cmpPick").addEventListener("change", e=>{ const s=e.target.closest("select"); if(!s) return; CMP[+s.dataset.k]=s.value; CMP=[...CMP]; renderCompare(); });
 $("pdCmp").addEventListener("click", e=>{ e.preventDefault(); const n=CUR_PROJ; CMP=[n,...CMP.filter(x=>x&&x!==n)].slice(0,3); renderCompare(); try{ if(document.querySelector(".seo-proj")) sessionStorage.setItem("cmp1",n); }catch(x){} PUSHED=false; goHome("#so-sanh"); $("so-sanh").scrollIntoView(); });
+
+/* đăng ký nhận tin khi có căn giá tốt / chính sách mới — khách vào Sổ Khách Hàng (03/12/2026) */
+const AL_BUD=["Dưới 3 tỷ","3 – 5 tỷ","5 – 10 tỷ","Trên 10 tỷ"];
+function alertHtml(proj){
+  const chips=(name,arr)=>`<div class="chips2${name==="proj"?" pj":""}">${arr.map(v=>`<label><input type="checkbox" name="${name}" value="${esc(v)}"><span>${esc(v)}</span></label>`).join("")}</div>`;
+  const head=proj
+    ? `<div><h4><span class="bell" aria-hidden="true">🔔</span>Báo tôi khi ${esc(proj)} có căn giá tốt mới</h4><p>Có căn rẻ hơn các căn trên hoặc chính sách mới, chuyên viên nhắn Zalo cho anh chị ngay.</p></div>`
+    : `<div><h3><span class="bell" aria-hidden="true">🔔</span>Báo tôi khi có căn giá tốt mới</h3><p>Quỹ căn và chính sách thay đổi hằng tuần, căn đẹp giá tốt thường hết nhanh. Chọn dự án và mức tài chính, khi có căn rẻ hơn hoặc chính sách mới, chuyên viên nhắn Zalo cho anh chị trước.</p></div>`;
+  return head+`<form class="alF" data-ap="${esc(proj||"")}" novalidate>
+    ${proj?"":`<p class="al-l">Dự án quan tâm (không chọn = tất cả)<span class="al-sw"> · vuốt ngang để xem thêm</span></p>${chips("proj",PROJECTS.map(p=>p.name))}<p class="al-l">Tài chính dự kiến</p>${chips("bud",AL_BUD)}`}
+    <div class="row2"><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Số điện thoại Zalo" aria-label="Số điện thoại Zalo"><input name="name" autocomplete="name" placeholder="Họ và tên" aria-label="Họ và tên"></div>
+    <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+    <p class="err" hidden></p><button class="btn gold" type="submit">Đăng ký nhận tin</button>
+    <span class="al-s">Chỉ nhắn khi có căn tốt hoặc chính sách mới. Không gọi làm phiền, không chia sẻ thông tin.</span></form>`;
+}
+function renderAlert(){ const h=$("alHome"), k=PROJECTS.map(p=>p.name).join("|"); if(!h||!PROJECTS.length||h.dataset.k===k||h.querySelector(".al-done")) return; h.dataset.k=k; h.innerHTML=alertHtml(""); }
+document.addEventListener("submit", async e=>{
+  const fm=e.target; if(!fm.classList||!fm.classList.contains("alF")) return; e.preventDefault();
+  const f=new FormData(fm), err=fm.querySelector(".err"), btn=fm.querySelector("button");
+  const phone=digits(f.get("phone")), name=String(f.get("name")||"").trim(); err.hidden=true;
+  if(!/^0\d{9,10}$/.test(phone)){ err.textContent="Số điện thoại chưa đúng, anh chị kiểm tra lại giúp."; err.hidden=false; fm.elements.phone.focus(); return; }
+  if(!name){ err.textContent="Anh chị nhập giúp họ và tên."; err.hidden=false; fm.elements.name.focus(); return; }
+  const projs=fm.dataset.ap?[fm.dataset.ap]:f.getAll("proj"), bud=f.getAll("bud");
+  const project=projs.length?projs.join(", "):"Tất cả dự án";
+  const msg=["Đăng ký nhận tin căn giá tốt / chính sách mới", bud.length?"Tài chính: "+bud.join(", "):""].filter(Boolean).join(". ")+" (khung Báo tôi khi có căn giá tốt)";
+  btn.disabled=true; btn.textContent="Đang gửi…";
+  try{
+    const r=await fetch(API,{method:"POST",body:JSON.stringify({action:"lead",name,phone,project,message:msg,website:f.get("website")})});
+    const j=await r.json(); if(!j.ok) throw new Error(j.error);
+    fm.outerHTML=`<div class="al-done"><b>Đã đăng ký nhận tin</b><span>Khi ${projs.length===1?esc(projs[0]):"dự án anh chị chọn"} có căn giá tốt hoặc chính sách mới, chuyên viên sẽ nhắn Zalo số ${esc(fmtPhone(phone))}.</span></div>`;
+  }catch(x){ err.textContent=P.phone?`Chưa gửi được. Anh chị gọi trực tiếp ${fmtPhone(P.phone)} giúp tôi.`:"Chưa gửi được, anh chị thử lại sau ít phút."; err.hidden=false; btn.disabled=false; btn.textContent="Đăng ký nhận tin"; }
+});
 function renderProjects(list){
   PROJECTS=list; fillLoanProjects(list);
   const regs=["Tất cả",...new Set(list.map(regionOf))];
@@ -257,7 +289,7 @@ function renderProjects(list){
     : budget ? `<p class="lead">Chưa có dự án trong mức ngân sách này — liên hệ để được tư vấn căn phù hợp.</p>` : `<p class="lead">Danh sách dự án đang được cập nhật.</p>`;
   $("lf-project").innerHTML=`<option value="">Chưa chọn, cần tư vấn</option>`+list.map(p=>`<option>${esc(p.name)}</option>`).join("");
   $("footProj").innerHTML=list.map((p,i)=>`<a href="/${slug(p.name)}" data-i="${i}">${esc(p.name)}</a>`).join("");
-  observe(); renderStats(); renderHero(list); renderHot(list); renderCompare();
+  observe(); renderStats(); renderHero(list); renderHot(list); renderCompare(); renderAlert();
 }
 /* chính sách: "@ ghi chú", "+ ưu đãi", còn lại "Tên | Nổi bật | Mốc: giá trị; Mốc: giá trị" */
 function renderPolicy(p){
@@ -396,7 +428,7 @@ function openProject(i, fromRoute){
   renderRich(p);
   const hr=hotRows(p); $("pdHotBox").hidden=!hr.length; $("pdHotT").textContent=hr.length+" căn giá tốt nhất tại "+p.name;
   $("pdHot").innerHTML=hr.map(r=>`<div class="hr"><div><strong>${esc(r.type)} · ${esc(r.area)}</strong>${esc([r.floor&&("Tầng "+String(r.floor).replace(/^tầng\s*/i,"")), r.dir&&("Hướng "+r.dir)].filter(Boolean).join(" · "))}</div><b>${esc(r.price)}<small>Giá TT sớm</small></b><span style="display:flex;gap:14px;align-items:center">${hotAsk(p,r,"","Hỏi căn này →")}<button type="button" class="ca" data-calc="${esc(String(hotNum(r)))}">Tính vay</button></span></div>`).join("");
-  renderPolicy(p); renderInfo(p); renderLoc(p); renderProg(p); setupCalc(p); renderLead(p);
+  renderPolicy(p); renderInfo(p); renderLoc(p); renderProg(p); setupCalc(p); renderLead(p); $("alProj").innerHTML=alertHtml(p.name);
   const z=digits(P.zalo||P.phone), t0=digits(P.phone); $("pdDock").innerHTML=(t0?`<a class="btn line" href="tel:${t0}">${I.phone}Gọi ngay</a>`:"")+(z?`<a class="btn zalo" href="https://zalo.me/${z}" target="_blank" rel="noopener" data-zmsg="${esc(zaloMsg(p))}">Nhận bảng giá Zalo</a>`:"");
   const tel=digits(P.phone);
   const segs=String(p.price||"").split(/\s*·\s*/).map(x=>x.match(/^(.+?)\s+từ\s+(.+)$/i)).filter(Boolean);
