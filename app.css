@@ -898,7 +898,7 @@ footer b{font-size:22px}
 :root{
   --ink:#121A26; --navy:#121A26; --orange:#A8834C; --orange-d:#86683A; --muted:#6B7078;
   --line:#E7E2DA; --soft:#F6F3EE; --rose:#EFE7DA; --yellow:#E6CFA6; --gold2:#C9A86A;
-  --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+  --serif:"Lora",Georgia,"Times New Roman",serif;
   --r:4px; --r-s:2px;
   --sh:0 1px 2px rgba(18,26,38,.04),0 18px 40px -26px rgba(18,26,38,.35);
   --sh-h:0 2px 4px rgba(18,26,38,.06),0 28px 56px -28px rgba(18,26,38,.45);
@@ -1064,3 +1064,7 @@ footer{background:var(--ink)}
 .hr b{font-size:24px!important}
 /* bảng giá bài viết vừa màn hình điện thoại, không phải kéo ngang (03/12/2026) */
 @media (max-width:520px){.sp-tbl table{min-width:0;font-size:13.5px}.sp-tbl th,.sp-tbl td{padding:9px 6px}.sp-tbl td:last-child,.sp-tbl th:last-child{white-space:nowrap;text-align:right}}
+/* chữ: tiêu đề Lora, mọi con số/giá dùng chữ thường đậm thẳng hàng (03/12/2026) */
+.card .price,.pj-stats b,.hc-pr b,.cmp td .pr,.h2-stats b,.pd-hl b,.loan .res .big,.pledge .n,.steps li::before,.hot-list .hr b,.hr b{font-family:var(--font)!important;font-weight:700!important;letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums}
+h1,h2,h3{font-variant-numeric:lining-nums}
+.hero2 h1{font-weight:600!important;letter-spacing:-.01em}
