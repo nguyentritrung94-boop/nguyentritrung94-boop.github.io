@@ -1062,3 +1062,5 @@ footer{background:var(--ink)}
 .hot-lead{font-size:16.5px!important;border-left-width:4px!important;box-shadow:var(--sh)}
 .hot-lead b{color:var(--orange)!important;font-weight:700}
 .hr b{font-size:24px!important}
+/* bảng giá bài viết vừa màn hình điện thoại, không phải kéo ngang (03/12/2026) */
+@media (max-width:520px){.sp-tbl table{min-width:0;font-size:13.5px}.sp-tbl th,.sp-tbl td{padding:9px 6px}.sp-tbl td:last-child,.sp-tbl th:last-child{white-space:nowrap;text-align:right}}
