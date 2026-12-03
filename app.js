@@ -166,7 +166,7 @@ $("zqForm").addEventListener("submit", async e=>{
   btn.disabled=true; btn.textContent="Đang gửi…";
   try{
     const r=await fetch(API,{method:"POST",body:JSON.stringify({action:"lead",name,phone,project:ZQ.project,message:(need?need+" ":"")+"("+(ZQ_TXT[ZQ.mode]||ZQ_TXT.zalo).src+")",website:f.get("website")})});
-    const j=await r.json(); if(!j.ok) throw new Error(j.error);
+    const j=await r.json(); if(!j.ok) throw new Error(j.error); track("generate_lead",{form:"zalo_nhanh",project:String(ZQ.project||"")});
     ZQ.msg=`Chào anh, em là ${name}${types.length?`, quan tâm căn ${types.join("/")}`:""}${ZQ.project?` dự án ${ZQ.project}`:""}. Anh gửi em bảng giá, mặt bằng và chính sách bán hàng mới nhất nhé. SĐT của em: ${phone}.`;
     $("zqGo").href=ZQ.href; $("zqForm").hidden=true; $("zqDone").hidden=false;
   }catch(x){ err.textContent=P.phone?`Chưa gửi được. Anh chị gọi trực tiếp ${fmtPhone(P.phone)} giúp tôi.`:"Chưa gửi được, anh chị thử lại sau ít phút."; err.hidden=false; }
@@ -196,7 +196,7 @@ document.addEventListener("submit", async e=>{
   btn.disabled=true; btn.textContent="Đang gửi…";
   try{
     const r=await fetch(API,{method:"POST",body:JSON.stringify({action:"lead",name,phone,project:CUR_PROJ,message:"Xin bảng giá đầy đủ (khung Nhận bảng giá đầy đủ trên trang dự án)",website:f.get("website")})});
-    const j=await r.json(); if(!j.ok) throw new Error(j.error);
+    const j=await r.json(); if(!j.ok) throw new Error(j.error); track("generate_lead",{form:"bang_gia_du_an",project:String(CUR_PROJ||"")});
     const z=digits(P.zalo||P.phone), msg=`Chào anh, em là ${name}, quan tâm dự án ${CUR_PROJ}. Anh gửi em bảng giá đầy đủ, mặt bằng và chính sách mới nhất nhé. SĐT của em: ${phone}.`;
     fm.outerHTML=`<div class="pl-done"><b>Đã nhận thông tin</b><span>Chuyên viên sẽ gửi bảng giá qua Zalo số ${esc(fmtPhone(phone))} trong ít phút.</span>${z?`<a class="btn zalo" id="plGo" href="https://zalo.me/${z}" target="_blank" rel="noopener">Mở Zalo nhắn ngay</a>`:""}</div>`;
     const go=$("plGo"); if(go) go.addEventListener("click",()=>{ try{ navigator.clipboard.writeText(msg).then(()=>toast("Đã chép sẵn tin nhắn — dán vào Zalo để gửi"),()=>{}); }catch(x){} });
@@ -266,7 +266,7 @@ document.addEventListener("submit", async e=>{
   btn.disabled=true; btn.textContent="Đang gửi…";
   try{
     const r=await fetch(API,{method:"POST",body:JSON.stringify({action:"lead",name,phone,project,message:msg,website:f.get("website")})});
-    const j=await r.json(); if(!j.ok) throw new Error(j.error);
+    const j=await r.json(); if(!j.ok) throw new Error(j.error); track("generate_lead",{form:"bao_can_gia_tot",project:String(project||"")});
     fm.outerHTML=`<div class="al-done"><b>Đã đăng ký nhận tin</b><span>Khi ${projs.length===1?esc(projs[0]):"dự án anh chị chọn"} có căn giá tốt hoặc chính sách mới, chuyên viên sẽ nhắn Zalo số ${esc(fmtPhone(phone))}.</span></div>`;
   }catch(x){ err.textContent=P.phone?`Chưa gửi được. Anh chị gọi trực tiếp ${fmtPhone(P.phone)} giúp tôi.`:"Chưa gửi được, anh chị thử lại sau ít phút."; err.hidden=false; btn.disabled=false; btn.textContent="Đăng ký nhận tin"; }
 });
@@ -275,6 +275,12 @@ document.addEventListener("submit", async e=>{
 const DEV_NAME={masterise:"Masterise Homes",vinhomes:"Vinhomes",gamuda:"Gamuda Land",mik:"MIK Group",sunshine:"Sunshine Group",alumi:"Xuân Cầu Holdings",iconia:"MIC"};
 const devOf = p => { const k=themeOf(p); if(DEV_NAME[k]) return DEV_NAME[k]; const v=((pairs(p.info).find(([k])=>/chủ đầu tư/i.test(k))||[])[1]||"").split(/\s*[·(]/)[0].trim(); return v||"Khác"; };
 let dev="";
+
+/* đo lường: lượt để lại số, bấm gọi, bấm Zalo — không gửi tên/số điện thoại của khách */
+function track(ev,params){ try{ if(window.gtag) gtag("event",ev,params||{}); }catch(_){} }
+document.addEventListener("click", e=>{ const a=e.target.closest&&e.target.closest('a[href^="tel:"],a[href*="zalo.me/"]'); if(!a) return;
+  const pj=(document.querySelector("#pd[open] #pdTitle")||{}).textContent||"";
+  track(a.href.startsWith("tel:")?"click_call":"click_zalo",{project:pj.trim().slice(0,80),link_text:(a.textContent||"").trim().slice(0,40)}); }, true);
 function renderProjects(list){
   PROJECTS=list; fillLoanProjects(list);
   const regs=["Tất cả",...new Set(list.map(regionOf))];
@@ -638,7 +644,7 @@ $("leadForm").addEventListener("submit", async e=>{
   btn.disabled=true; btn.textContent="Đang gửi…";
   try{
     const r=await fetch(API,{method:"POST",body:JSON.stringify({action:"lead",name,phone,project:f.get("project"),message:msg,website:f.get("website")})});
-    const j=await r.json(); if(!j.ok) throw new Error(j.error);
+    const j=await r.json(); if(!j.ok) throw new Error(j.error); track("generate_lead",{form:"form_chinh",project:String(f.get("project")||"")});
     e.target.hidden=true; $("lf-done").hidden=false;
   }catch(x){
     err.textContent = P.phone ? `Chưa gửi được. Anh chị gọi trực tiếp ${fmtPhone(P.phone)} giúp tôi.` : "Chưa gửi được, anh chị thử lại sau ít phút."; err.hidden=false;
