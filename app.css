@@ -1079,6 +1079,7 @@ footer{background:var(--ink)}
 .brand .bc-s b{font-family:Montserrat,var(--font);font-weight:600;font-size:9.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--ink)}
 .brand .bc-s em{font-family:Prata,var(--serif);font-style:normal;font-weight:400;font-size:14.5px;letter-spacing:.02em;color:var(--orange)}
 .brand .bc-s em span{font-style:normal;font-size:6.5px;vertical-align:middle;margin:0 6px;position:relative;top:-1px;opacity:.75}
+@media (max-width:700px){.brand .bc-s{display:none!important}}
 /* thẻ căn giá tốt: các thẻ đều nhau, chữ không xuống dòng lệch */
 .hot-grid .hc{container-type:inline-size}
 .hot-grid .hc-p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;min-height:2.7em}
