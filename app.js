@@ -77,6 +77,8 @@ function renderStats(){
 const byRoom = p => /PN/i.test(p.price||"");
 const prices = p => [...String(p.price||"").matchAll(/(\d+(?:[.,]\d+)?)\s*tỷ/gi)].map(m=>+m[1].replace(",","."));
 const fmtTy = n => String(n).replace(".",",")+" tỷ";
+/* giá theo loại căn: "2PN từ 7 tỷ · 3PN từ 10 tỷ" → ô nhỏ từng loại */
+const typePrices = p => { const a=[...String(p.price||"").matchAll(/([^·]+?)\s+từ\s+(\d+(?:[.,]\d+)?\s*tỷ)/gi)].map(m=>[m[1].trim(),m[2].replace(/\s+/g," ")]); return a.length?`<ul class="pt">${a.map(([k,v])=>`<li><span>${esc(k)}</span><b><small>từ </small>${esc(v)}</b></li>`).join("")}</ul>`:""; };
 const priceTxt = p => { const a=prices(p); return a.length ? `<small>Chỉ từ</small>${fmtTy(Math.min(...a))}` : `<small>Giá</small>Liên hệ`; };
 const vonTxt = p => p.von ? `<div class="von">${esc(p.von)}</div>` : "";
 const BUDGETS = [["Mọi mức giá",0,1e9],["Dưới 5 tỷ",0,5],["5 – 10 tỷ",5,10],["Trên 10 tỷ",10,1e9]];
@@ -445,7 +447,7 @@ function renderOpts(){
   /* tiến độ thanh toán của phương án đang chọn nằm ngay dưới nút của phương án đó */
   const det=`<div class="pc-det"><div class="pc-sched"><small>Tiền cần đóng theo từng mốc · ${esc(cur.name)}</small><table><thead><tr><th>Mốc</th><th>Vốn tự có</th><th>Ngân hàng</th></tr></thead><tbody>${trs}${tot}</tbody></table></div>${grace}
   <p>Giá và số tiền các mốc là ước tính từ giá thanh toán sớm theo chính sách của chủ đầu tư; số chính xác còn tùy thuế VAT và phí bảo trì của từng căn.${cur.sodo?" Đợt nhận sổ được trừ vào tiền cọc, không phải đóng thêm.":""}</p></div>`;
-  box.innerHTML=`<small>Chọn phương án thanh toán</small><div class="seg">${O.map((o,i)=>`<button type="button" data-opt="${i}" aria-pressed="${i===CALC.sel}"><b>${esc(o.name)}</b><span>${esc(fitText(o))}</span><em>${i?"≈ ":""}${String((base*o.f).toFixed(2)).replace(".",",")} tỷ</em></button>${i===CALC.sel?det:""}`).join("")}</div>`;
+  box.innerHTML=`<div class="pc-oh"><b>Chọn phương án thanh toán phù hợp với anh chị</b><span>Bấm vào từng phương án để xem số tiền cần đóng mỗi đợt</span></div><div class="seg">${O.map((o,i)=>`<button type="button" data-opt="${i}" aria-pressed="${i===CALC.sel}"><i class="rd" aria-hidden="true"></i><u>${i===CALC.sel?"Đang xem ▾":"Xem tiến độ ›"}</u><b>${esc(o.name)}</b><span>${esc(fitText(o))}</span><em>${i?"≈ ":""}${String((base*o.f).toFixed(2)).replace(".",",")} tỷ</em></button>${i===CALC.sel?det:""}`).join("")}</div>`;
 }
 $("pcOpt").addEventListener("click", e=>{ const b=e.target.closest("[data-opt]"); if(!b) return; const i=+b.dataset.opt, o=CALC.opts[i]; if(!o||i===CALC.sel) return;
   const v=parseFloat(String($("pc-price").value).replace(/\s/g,"").replace(",",".")); if(isFinite(v)) $("pc-price").value=String(+(v/CALC.f*o.f).toFixed(2)).replace(".",",");
@@ -476,6 +478,7 @@ $("pdHot").addEventListener("click", e=>{ const b=e.target.closest("[data-calc]"
 function buildToc(){
   const secs=[...$("pd").querySelectorAll(".pd-body [data-toc]")].filter(e=>!e.hidden&&e.innerHTML.trim());
   $("pdToc").innerHTML=secs.map(e=>`<a href="#${e.id}" data-go="${e.id}">${esc(e.dataset.toc)}</a>`).join("");
+  requestAnimationFrame(()=>{ const h=$("pd").querySelector(".pd-bar").offsetHeight; $("pd").style.setProperty("--barH",(h+12)+"px"); });
 }
 /* mục lục: tự cuộn khung dự án tới phần được bấm (trừ chiều cao thanh mục lục đang dính trên cùng) */
 let TOC_LOCK=0;
@@ -585,7 +588,7 @@ function openProject(i, fromRoute){
   $("pdActs").innerHTML=`<a class="btn gold" href="#nhan-thong-tin" data-proj="${esc(p.name)}">Đăng ký nhận bảng giá ${esc(p.name)}</a>`+(P.name?"":zaloBtn(p,"btn line")+(tel?`<a class="btn line" href="tel:${tel}">${I.phone}Gọi ${fmtPhone(tel)}</a>`:""));
   $("pdBarActs").innerHTML=tel?`<a class="btn gold sm" href="tel:${tel}">${I.phone}Gọi ngay</a>`:"";
   const rg=regionOf(p), others=PROJECTS.map((q,j)=>({q,j})).filter(x=>x.j!==i).sort((a,b)=>(regionOf(b.q)===rg)-(regionOf(a.q)===rg)).slice(0,4);
-  $("pdOthers").innerHTML=others.map(({q,j})=>`<a class="card" href="/${slug(q.name)}" data-i="${j}">${img(q.image)?`<img src="${esc(img(q.image))}" alt="" loading="lazy">`:`<div class="ph"></div>`}<div class="txt"><h3>${esc(q.name)}</h3>${q.location?`<div class="loc">${I.pin}<span>${esc(q.location)}</span></div>`:""}</div></a>`).join("");
+  $("pdOthers").innerHTML=others.map(({q,j})=>`<a class="card" href="/${slug(q.name)}" data-i="${j}">${img(q.image)?`<img src="${esc(img(q.image))}" alt="" loading="lazy">`:`<div class="ph"></div>`}<div class="txt"><h3>${esc(q.name)}</h3>${q.location?`<div class="loc">${I.pin}<span>${esc(q.location)}</span></div>`:""}${typePrices(q)||`<div class="price">${priceTxt(q)}</div>`}</div></a>`).join("");
   if(!pd.open){ if(pd.showModal) pd.showModal(); else pd.setAttribute("open",""); }
   buildToc(); pd.querySelector(".pd-in").scrollTop=0;
   const h="/"+slug(p.name); if(!fromRoute && curSlug()!==slug(p.name)){ history.pushState({pd:1},"",h); PUSHED=true; }
