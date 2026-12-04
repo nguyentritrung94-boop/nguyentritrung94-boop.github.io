@@ -472,7 +472,7 @@ function pcalc(){
 $("pcForm").addEventListener("input", e=>{ renderOpts(); pcalc(); }); $("pcForm").addEventListener("submit", e=>e.preventDefault());
 $("pcCtaB").addEventListener("click", ()=>{ const l=$("pdLead"); l.scrollIntoView({block:"center"}); const i=l.querySelector('input[name="phone"]'); if(i) i.focus({preventScroll:true}); });
 $("pdHot").addEventListener("click", e=>{ const b=e.target.closest("[data-calc]"); if(!b) return; const O=CALC.opts||[], li=b.dataset.loan?O.findIndex(o=>o.loan):-1, v=parseFloat(b.dataset.calc);
-  if(O.length&&li>0){ CALC.sel=li; CALC.f=O[li].f; $("pc-price").value=String(+(v/O[0].f*O[li].f).toFixed(2)).replace(".",","); }
+  if(O.length&&li>0){ CALC.sel=li; CALC.f=O[li].f; $("pc-price").value=String(+(b.dataset.vay?parseFloat(b.dataset.vay):v/O[0].f*O[li].f).toFixed(2)).replace(".",","); CALC.f=b.dataset.vay?parseFloat(b.dataset.vay)/v*O[0].f:O[li].f; }
   else { $("pc-price").value=b.dataset.calc.replace(".",","); if(O.length){ CALC.sel=0; CALC.f=O[0].f; } }
   renderOpts(); pcalc(); $("pdCalcBox").scrollIntoView({behavior:"smooth",block:"start"}); });
 function buildToc(){
@@ -501,8 +501,10 @@ $("pd").querySelector(".pd-in").addEventListener("scroll", ()=>{ if(Date.now()<T
 /* căn giá tốt: mỗi dòng "Loại | Diện tích | Tầng | Hướng | Giá" */
 // che số tầng: 3 -> 0x, 13 -> 1x, 12A -> 1x
 const flr = f => { f=String(f||"").replace(/^tầng\s*/i,"").trim(); if(/^\d+x$/i.test(f)) return f; const m=f.match(/^(\d+)/); return m?Math.floor(+m[1]/10)+"x":f; };
-const hotRows = p => lines(p.hot).map(l=>{ const a=l.split(/\s*\|\s*/); return {type:a[0]||"",area:a[1]||"",floor:flr(a[2]),dir:a[3]||"",price:a[4]||""}; }).filter(r=>r.type&&r.price);
+const hotRows = p => lines(p.hot).map(l=>{ const a=l.split(/\s*\|\s*/); return {type:a[0]||"",area:a[1]||"",floor:flr(a[2]),dir:a[3]||"",price:a[4]||"",vay:a[5]||""}; }).filter(r=>r.type&&r.price);
 const hotNum = r => parseFloat(String(r.price).replace(",","."))||1e9;
+/* cột thứ 6 của "căn tốt" = giá căn khi chọn phương án vay (theo bảng hàng SalePro) */
+const vayNum = r => parseFloat(String(r.vay||"").replace(",","."))||0;
 const hotMeta = r => [r.area, r.floor&&("Tầng "+String(r.floor).replace(/^tầng\s*/i,"")), r.dir&&("Hướng "+r.dir)].filter(Boolean).join(" · ");
 const hotMsg = (p,r) => `Chào anh, em quan tâm căn ${r.type} ${r.area}${r.floor?" tầng "+r.floor:""}${r.dir?" hướng "+r.dir:""} dự án ${p.name}, giá ${r.price}. Căn này còn không anh?`;
 const hotAsk = (p,r,cls,txt) => { const z=digits(P.zalo||P.phone); return z?`<a class="${cls}" href="https://zalo.me/${z}" target="_blank" rel="noopener" data-zmsg="${esc(hotMsg(p,r))}">${txt}</a>`:""; };
@@ -571,8 +573,8 @@ function openProject(i, fromRoute){
   const hr=hotRows(p); $("pdHotBox").hidden=!hr.length; $("pdHotT").textContent=hr.length+" căn giá tốt nhất tại "+p.name;
   /* phương án vay có giá rõ ràng → "Vay 70%: vốn ban đầu ~X" (giá gói vay suy từ giá TT sớm) */
   const LO=calcOpts(p), lo=LO.find(o=>o.loan), loOwn=lo?lo.steps.filter(s=>!/bàn giao/i.test(s.k)).reduce((a,s)=>a+s.own,0):0, loBank=lo?lo.steps.reduce((a,s)=>a+s.bank,0):0;
-  const vonLine=r=>lo&&loOwn&&loBank&&hotNum(r)?`<em class="hr-von">Vay ${String(loBank).replace(".",",")}%: vốn ban đầu <span class="v">~${money(hotNum(r)*1e9*lo.f/LO[0].f*loOwn/100)}</span> · ${esc(lo.head.replace(/^0%\s*lãi/i,"0đ lãi"))}</em>`:"";
-  $("pdHot").innerHTML=hr.map(r=>`<div class="hr"><div><strong>${esc(r.type)} · ${esc(r.area)}</strong>${esc([r.floor&&("Tầng "+String(r.floor).replace(/^tầng\s*/i,"")), r.dir&&("Hướng "+r.dir)].filter(Boolean).join(" · "))}${vonLine(r)}</div><b>${esc(r.price)}<small>Giá TT sớm</small></b><span style="display:flex;gap:14px;align-items:center">${hotAsk(p,r,"","Hỏi căn này →")}<button type="button" class="ca" data-calc="${esc(String(hotNum(r)))}"${vonLine(r)?' data-loan="1"':""}>Tính vay</button></span></div>`).join("");
+  const vonLine=r=>lo&&loOwn&&loBank&&hotNum(r)?`<em class="hr-von">Vay ${String(loBank).replace(".",",")}%: vốn ban đầu <span class="v">~${money((vayNum(r)||hotNum(r)*lo.f/LO[0].f)*1e9*loOwn/100)}</span> · ${esc(lo.head.replace(/^0%\s*lãi/i,"0đ lãi"))}</em>`:"";
+  $("pdHot").innerHTML=hr.map(r=>`<div class="hr"><div><strong>${esc(r.type)} · ${esc(r.area)}</strong>${esc([r.floor&&("Tầng "+String(r.floor).replace(/^tầng\s*/i,"")), r.dir&&("Hướng "+r.dir)].filter(Boolean).join(" · "))}${vonLine(r)}</div><b>${esc(r.price)}<small>Giá TT sớm</small></b><span style="display:flex;gap:14px;align-items:center">${hotAsk(p,r,"","Hỏi căn này →")}<button type="button" class="ca" data-calc="${esc(String(hotNum(r)))}"${vonLine(r)?' data-loan="1"':""}${vayNum(r)?` data-vay="${vayNum(r)}"`:""}>Tính vay</button></span></div>`).join("");
   renderPolicy(p); renderInfo(p); renderLoc(p); renderProg(p); setupCalc(p); renderLead(p); $("alProj").innerHTML=""; $("alProj").hidden=true;
   const z=digits(P.zalo||P.phone), t0=digits(P.phone); $("pdDock").innerHTML=(t0?`<a class="btn line" href="tel:${t0}">${I.phone}Gọi ngay</a>`:"")+(z?`<a class="btn zalo" href="https://zalo.me/${z}" target="_blank" rel="noopener" data-zmsg="${esc(zaloMsg(p))}">Nhận bảng giá Zalo</a>`:"");
   const tel=digits(P.phone);
@@ -720,8 +722,26 @@ const supMonths = (p,t) => { let m;
   if((m=t.match(/đến\s*(?:ngày\s*)?(\d{1,2})\/(\d{1,2})\/(20\d\d)/i))) return monthsTo(+m[3],+m[2]);
   if((m=t.match(/đến\s*(?:tháng\s*)?(\d{1,2})\/(20\d\d)/i))) return monthsTo(+m[2],+m[1]);
   if((m=t.match(/(\d+)\s*tháng/i))) return +m[1];
-  if(/khi\s*(bàn giao|nhận nhà)/i.test(t)) return handoverM(p)||(EST=24);
+  if(/khi\s*(bàn giao|nhận nhà)/i.test(t)){ const hm=handoverM(p); if(hm) return hm;
+    if((m=t.match(/tối đa\s*(?:ngày\s*)?(\d{1,2})\/(\d{1,2})\/(20\d\d)/i))) return monthsTo(+m[3],+m[2]); return EST=24; }
   return 0; };
+/* gói vay của dự án: hệ số giá vay / giá TT sớm, số tháng 0đ gốc 0đ lãi (sp) và tổng số tháng ân hạn gốc (g) */
+function loanPlan(p,note){
+  const num=s=>parseFloat(String(s).replace(",","."));
+  const rows=String(p.policy||"").split("\n").filter(l=>!/^\s*[@+]/.test(l)&&l.includes("|")).map(l=>{ const [name,head="",txt=""]=l.split("|").map(s=>s.trim()); return {name,head,txt}; });
+  const LO=rows.find(r=>/^Vay/i.test(r.name)), T=rows.find(r=>/^Thanh toán sớm/i.test(r.name)&&/(?:Chiết khấu|Hỗ trợ)\s+\d+(?:[.,]\d+)?%(?!\s*\/)/i.test(r.head));
+  const ck=T?num(/(?:Chiết khấu|Hỗ trợ)\s+(\d+(?:[.,]\d+)?)%/i.exec(T.head)[1]):0;
+  const all=LO?LO.head+" ; "+LO.txt:"", up=(/cộng(?: thêm)?\s+(\d+(?:[.,]\d+)?)%\s*giá gốc/i.exec(all)||[])[1], lck=LO&&/Chiết khấu\s+(\d+(?:[.,]\d+)?)%(?!\s*\/)/i.exec(LO.head);
+  const fl=up?1+num(up)/100:lck?1-num(lck[1])/100:1, kf=LO&&T?fl/(1-ck/100):1;
+  EST=0; const sp=/0\s*%/.test(note)?supMonths(p,note):0;
+  /* theo đúng chữ chính sách: ân hạn gốc chỉ tính khi chính sách có ghi ("ân hạn gốc 24 tháng" → 24; "0% lãi và ân hạn gốc đến …" → bằng thời gian 0% lãi) */
+  const ag=/ân hạn (?:nợ )?gốc\s*(\d+)\s*tháng/i.exec(all+" ; "+note), af=/([\d.,]+)%\/năm\s*(?:(?:và|&)\s*ân hạn (?:nợ )?gốc\s*)?trong\s*(\d+)\s*tháng/i.exec(all), afg=af&&/ân hạn/i.test(af[0]);
+  const body=note.replace(/^0\s*%\s*lãi(?:\s*suất)?\s*/i,"").trim(), both=/^(?:và|&)\s*ân hạn (?:nợ )?gốc/i.test(body), spTxt=body.replace(/^(?:và|&)\s*ân hạn (?:nợ )?gốc\s*/i,"").trim();
+  /* thời gian hỗ trợ lãi 0% luôn đi kèm ân hạn gốc (0đ gốc · 0đ lãi); sau HTLS chính sách ghi "lãi X%/năm và ân hạn gốc trong N tháng" → ân hạn gốc thêm N tháng;
+     chính sách ghi "ân hạn nợ gốc N tháng" dài hơn thời gian 0% lãi → lấy N */
+  const agN=ag?+ag[1]:0, g=afg?sp+ +af[2]:Math.max(sp,agN), ex=/^\d+\s*tháng/i.test(spTxt);
+  return {kf,up:up?up.replace(".",","):"",sp,g,afg,both,spTxt,ex,rate:af?af[1]:"",after:af?`lãi ${af[1]}%/năm trong ${af[2]} tháng`:""};
+}
 function fillLoanProjects(list){
   const sel=$("ln-proj"); if(!sel) return; const cur=sel.value;
   const L=list.filter(p=>String(p.loan||"").trim()&&(hotRows(p).length||prices(p).length));
@@ -729,15 +749,19 @@ function fillLoanProjects(list){
   sel.onchange=()=>{ const p=L.find(x=>x.name===sel.value), pol=$("ln-pol");
     if(!p){ pol.hidden=true; $("ln-unitL").hidden=true; return; }
     /* danh sách căn đang có (cột "căn tốt" cập nhật hằng tuần), rẻ nhất lên đầu và được chọn sẵn */
-    const U=hotRows(p).slice().sort((x,y)=>hotNum(x)-hotNum(y)), us=$("ln-unit");
-    us.innerHTML=U.map((r,k)=>`<option value="${k}">${esc([r.type,r.area].filter(Boolean).join(" · "))} — ${esc(String(r.price))}${/tỷ/i.test(r.price)?"":" tỷ"}</option>`).join("")+(U.length?'<option value="">Căn khác: tự nhập giá</option>':"");
+    const U=hotRows(p).slice().sort((x,y)=>(vayNum(x)||hotNum(x))-(vayNum(y)||hotNum(y))), us=$("ln-unit");
+    /* máy tính này tính cho phương án VAY: giá "căn tốt" là giá thanh toán sớm → quy sang giá khi chọn gói vay
+       (gói vay ghi "cộng thêm X% giá gốc" → giá gốc + X%; không ghi chiết khấu → giá gốc) */
+    const a=String(p.loan).split(/\s*\|\s*/), note=a[2]||"", LP=loanPlan(p,note), kf=LP.kf, vp=r=>vayNum(r)||Math.round(hotNum(r)*kf*100)/100, f2=x=>String(x).replace(".",",");
+    const real=U.length&&U.every(r=>vayNum(r));
+    us.innerHTML=U.map((r,k)=>`<option value="${k}">${esc([r.type,r.area].filter(Boolean).join(" · "))} — ${f2(vp(r))} tỷ giá vay${vp(r)!==hotNum(r)?` (TT sớm ${esc(String(r.price))}${/tỷ/i.test(r.price)?"":" tỷ"})`:""}</option>`).join("")+(U.length?'<option value="">Căn khác: tự nhập giá</option>':"");
     $("ln-unitL").hidden=!U.length;
-    us.onchange=()=>{ const r=U[+us.value]; if(us.value!==""&&r){ $("ln-price").value=String(hotNum(r)).replace(".",","); loan(); } else { $("ln-price").focus(); } };
-    const a=String(p.loan).split(/\s*\|\s*/), note=a[2]||"", h=U[0], pr=h?hotNum(h):Math.min(...prices(p));
-    EST=0; const sp=/0\s*%/.test(note)?supMonths(p,note):0;
-    $("ln-price").value=String(pr).replace(".",","); $("ln-ltv").value=parseFloat(a[0])||70; $("ln-rate").value=a[1]||"9,5";
-    $("ln-sup").value=sp; $("ln-grace").value=Math.max(sp,24);
-    pol.innerHTML=`<b>Chính sách ${esc(p.name)}:</b> vay đến ${esc(parseFloat(a[0])||70)}%${note?" · "+esc(note):""}. ${h?"Giá các căn đang mở bán cập nhật "+esc((document.querySelector(".hotDate")||{}).textContent||"")+"; bấm ô Chọn căn để xem căn khác.":""}${EST?" Thời gian hỗ trợ lãi ước tính "+EST+" tháng vì chưa có ngày bàn giao.":""}`; pol.hidden=false;
+    us.onchange=()=>{ const r=U[+us.value]; if(us.value!==""&&r){ $("ln-price").value=f2(vp(r)); loan(); } else { $("ln-price").focus(); } };
+    const h=U[0], pr=h?vp(h):Math.round(Math.min(...prices(p))*kf*100)/100;
+    $("ln-price").value=f2(pr); $("ln-ltv").value=parseFloat(a[0])||70; $("ln-rate").value=a[1]||LP.rate||"9,5";
+    $("ln-sup").value=LP.sp; $("ln-grace").value=LP.g;
+    const gr=LP.sp?`<b>0đ gốc · 0đ lãi</b> ${esc(LP.spTxt)}${LP.ex?"":` (tính từ nay khoảng ${LP.sp} tháng)`}`+(LP.after?`; sau đó ${esc(LP.after)}${LP.afg?", <b>vẫn chưa trả gốc</b>":""}`:"")+(LP.g>LP.sp&&!LP.afg?`; sau đó chỉ trả lãi, <b>ân hạn gốc đến hết tháng ${LP.g}</b>`:""):"trả gốc + lãi ngay khi giải ngân";
+    pol.innerHTML=`<b>Gói vay ${esc(p.name)}:</b> vay đến ${esc(parseFloat(a[0])||70)}% · ${gr}.${h?` Giá trong ô là <b>giá căn khi chọn gói vay</b> ${real?"theo bảng hàng chủ đầu tư":`(${LP.up?"giá gốc + "+esc(LP.up)+"%":"giá gốc"})`}${vp(h)!==hotNum(h)?", cao hơn giá thanh toán sớm":""}. Căn đang mở bán cập nhật ${esc((document.querySelector(".hotDate")||{}).textContent||"")}; bấm ô Chọn căn để xem căn khác.`:""}${EST?" Thời gian hỗ trợ lãi ước tính "+EST+" tháng vì chưa có ngày bàn giao.":""}`; pol.hidden=false;
     const need=document.querySelector('#tinh-vay [data-need]'); if(need) need.dataset.need="Cần phương án vay dự án "+p.name;
     loan(); };
 }
