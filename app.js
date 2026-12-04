@@ -184,6 +184,7 @@ function renderLead(p){
   <form id="plForm" novalidate><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Số điện thoại" aria-label="Số điện thoại">
     <input name="name" autocomplete="name" placeholder="Họ và tên" aria-label="Họ và tên">
     <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+    <label class="pl-al"><input type="checkbox" name="alert" value="1" checked><span>Báo tôi qua Zalo khi ${esc(p.name)} có căn giá tốt mới hoặc chính sách mới</span></label>
     <p class="err" hidden></p><button class="btn zalo" type="submit">Gửi cho tôi qua Zalo</button>
     <p class="pl-s">Chỉ dùng để gửi bảng giá và tư vấn, không chia sẻ cho bên thứ ba.</p></form>`;
 }
@@ -195,8 +196,8 @@ document.addEventListener("submit", async e=>{
   if(!name){ err.textContent="Anh chị nhập giúp họ và tên."; err.hidden=false; fm.elements.name.focus(); return; }
   btn.disabled=true; btn.textContent="Đang gửi…";
   try{
-    const r=await fetch(API,{method:"POST",body:JSON.stringify({action:"lead",name,phone,project:CUR_PROJ,message:"Xin bảng giá đầy đủ (khung Nhận bảng giá đầy đủ trên trang dự án)",website:f.get("website")})});
-    const j=await r.json(); if(!j.ok) throw new Error(j.error); track("generate_lead",{form:"bang_gia_du_an",project:String(CUR_PROJ||"")});
+    const r=await fetch(API,{method:"POST",body:JSON.stringify({action:"lead",name,phone,project:CUR_PROJ,message:"Xin bảng giá đầy đủ"+(f.get("alert")?". Đăng ký nhận tin căn giá tốt / chính sách mới":"")+" (khung Nhận bảng giá đầy đủ trên trang dự án)",website:f.get("website")})});
+    const j=await r.json(); if(!j.ok) throw new Error(j.error); track("generate_lead",{form:"bang_gia_du_an",project:String(CUR_PROJ||""),alert:f.get("alert")?1:0});
     const z=digits(P.zalo||P.phone), msg=`Chào anh, em là ${name}, quan tâm dự án ${CUR_PROJ}. Anh gửi em bảng giá đầy đủ, mặt bằng và chính sách mới nhất nhé. SĐT của em: ${phone}.`;
     fm.outerHTML=`<div class="pl-done"><b>Đã nhận thông tin</b><span>Chuyên viên sẽ gửi bảng giá qua Zalo số ${esc(fmtPhone(phone))} trong ít phút.</span>${z?`<a class="btn zalo" id="plGo" href="https://zalo.me/${z}" target="_blank" rel="noopener">Mở Zalo nhắn ngay</a>`:""}</div>`;
     const go=$("plGo"); if(go) go.addEventListener("click",()=>{ try{ navigator.clipboard.writeText(msg).then(()=>toast("Đã chép sẵn tin nhắn — dán vào Zalo để gửi"),()=>{}); }catch(x){} });
@@ -305,14 +306,41 @@ function renderProjects(list){
   observe(); renderStats(); renderHero(list); renderHot(list); renderCompare(); renderAlert();
 }
 /* chính sách: "@ ghi chú", "+ ưu đãi", còn lại "Tên | Nổi bật | Mốc: giá trị; Mốc: giá trị" */
+/* gộp các đợt liền nhau cùng % ("Đợt 2 · 20/02/2027: 5%" … "Đợt 8 · 20/01/2029: 5%") thành 1 mốc: "5% mỗi đợt · Đợt 2 – 8 · cách nhau khoảng 4 tháng" */
+function groupSteps(steps){
+  const out=[], dt=s=>{ const m=/^Đợt\s*(\d+)\s*·\s*(\d{1,2})\/(\d{1,2})\/(\d{4})$/i.exec(s.k); return m?{n:m[1],t:+m[4]*12+(+m[3])}:null; };
+  const base=v=>String(v).replace(/\s*\([^)]*\)/g,"").trim(), notes=v=>(String(v).match(/\(([^)]*)\)/g)||[]).map(x=>x.slice(1,-1));
+  steps.forEach(s=>{ const d=dt(s), L=out[out.length-1];
+    if(d&&L&&L.g&&L.b===base(s.v)){ L.g.push(d); L.nt.push(...notes(s.v)); } else out.push(d?{k:s.k,v:s.v,b:base(s.v),g:[d],nt:notes(s.v)}:s); });
+  return out.map(s=>{ if(!s.g||s.g.length<3) return s.g?{k:s.k,v:s.v}:s;
+    const gaps=s.g.slice(1).map((d,i)=>d.t-s.g[i].t), cnt={}; gaps.forEach(x=>cnt[x]=(cnt[x]||0)+1);
+    const mo=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0], same=gaps.every(x=>x===mo);
+    return {k:`Đợt ${s.g[0].n} – ${s.g[s.g.length-1].n} · cách nhau ${same?"":"khoảng "}${mo} tháng${s.nt.length?" ("+s.nt.join("; ")+")":""}`, v:s.b+" mỗi đợt"}; });
+}
 function renderPolicy(p){
   const L=lines(p.policy); const note=L.filter(l=>/^@/.test(l)).map(l=>l.replace(/^@\s*/,"")).join(" · ");
   const perks=L.filter(l=>/^\+/.test(l)).map(l=>l.replace(/^\+\s*/,""));
   const plans=L.filter(l=>!/^[@+]/.test(l)).map(l=>{ const a=l.split(/\s*\|\s*/); return {name:a[0], badge:a[1]||"", steps:(a[2]||"").split(/\s*;\s*/).filter(Boolean).map(s=>{ const i=s.indexOf(":"); return i>0?{k:s.slice(0,i).trim(),v:s.slice(i+1).trim()}:{k:"",v:s.trim()}; })}; });
   $("pdPolBox").hidden=!plans.length&&!perks.length; $("pdPolT").textContent="Chính sách bán hàng "+p.name;
   $("pdPolNote").textContent=note; $("pdPolNote").hidden=!note;
-  $("pdPol").innerHTML=plans.map(x=>`<div class="pl"><div class="pl-h"><b>${esc(x.name)}</b>${x.badge?`<span>${esc(x.badge)}</span>`:""}</div><div class="pl-s">${x.steps.map(s=>`<div><b>${esc(s.v)}</b><small>${esc(s.k)}</small></div>`).join("")}</div></div>`).join("");
+  $("pdPol").innerHTML=plans.map(x=>`<div class="pl"><div class="pl-h"><b>${esc(x.name)}</b>${x.badge?`<span>${esc(x.badge)}</span>`:""}</div><div class="pl-s">${groupSteps(x.steps.filter(s=>!INFO_RE.test(s.k))).map(s=>`<div${String(s.v).length>40?' class="wide"':""}><b>${esc(s.v)}</b><small>${esc(s.k)}</small></div>`).join("")}</div>${polInfo(x.steps.filter(s=>INFO_RE.test(s.k)))}</div>`).join("");
   $("pdPerk").innerHTML=perks.map(t=>`<li>${esc(t)}</li>`).join("");
+}
+/* các dòng "Hỗ trợ lãi / Phí trả nợ trước hạn / Giá áp dụng" → danh sách lời thường bên dưới đường mốc */
+var INFO_RE=/^(Hỗ trợ lãi|Phí trả nợ|Giá áp dụng)/i;
+function polInfo(L){
+  if(!L.length) return "";
+  const li=[];
+  L.forEach(s=>{ const v=s.v;
+    if(/^Hỗ trợ lãi/i.test(s.k)){
+      const z=/0%\s*(?:lãi(?: suất)?)?\s*((?:đến|trong)[^,;]*?(?:\([^)]*\))?)(?=,|;|$)/i.exec(v), af=/sau đó\s*(?:tối đa\s*)?([\d.,]+)%\/năm\s*trong\s*(\d+)\s*tháng/i.exec(v), g=/ân hạn gốc\s*(\d+)\s*tháng/i.exec(v);
+      if(z) li.push(["Từ khi giải ngân "+z[1].replace(/đủ điều kiện /i,""),"0đ gốc · 0đ lãi"]);
+      if(af) li.push([af[2]+" tháng tiếp theo",(g&&+g[1]>=+af[2]?"chưa trả gốc, ":"")+"chỉ trả lãi, tối đa "+af[1]+"%/năm (chủ đầu tư hỗ trợ phần vượt)"]);
+      if(!z&&!af) li.push(["Hỗ trợ lãi",v]);
+    } else if(/^Phí trả nợ/i.test(s.k)) li.push(["Trả nợ trước hạn",/^0%/.test(v)?v.replace(/^0%/,"miễn phí"):v]);
+    else { const m=/cộng thêm\s*([\d.,]+%)\s*giá gốc/i.exec(v); li.push(["Giá áp dụng",m?"giá gốc + "+m[1]+"":v]); }
+  });
+  return `<ul class="pl-i">${li.map(([k,v])=>`<li><span>${esc(k)}</span><b>${esc(v)}</b></li>`).join("")}</ul>`;
 }
 function renderInfo(p){
   const base=[["Vị trí",p.location],["Khu vực",regionOf(p)],["Loại sản phẩm",p.type],["Pháp lý",p.legal],["Bàn giao",p.handover]].filter(x=>x[1]);
@@ -365,8 +393,8 @@ function optSteps(txt){
     .filter(([k])=>!/^(Đặt cọc|Hỗ trợ|Giá áp dụng|Phí trả nợ)/i.test(k))
     .map(([k,v])=>{ if(/trừ vào tiền cọc/i.test(v)) return null;
       let w=v.replace(/\([^)]*\)/g,""); const bank=pc((/ngân hàng giải ngân\s*[\d.,]+%/i.exec(w)||[""])[0]); const fee=pc((/[\d.,]+%\s*phí bảo trì/i.exec(w)||[""])[0]);
-      w=w.replace(/ngân hàng giải ngân\s*[\d.,]+%/i,"").replace(/[\d.,]+%\s*phí bảo trì/i,"").replace(/VAT phần\s*[\d.,]+%\s*cọc/i,"");
-      return {k,own:pc(w),bank,fee}; }).filter(s=>s&&(s.own||s.bank||s.fee));
+      w=w.replace(/ngân hàng giải ngân\s*[\d.,]+%/i,"").replace(/[\d.,]+%\s*phí bảo trì/i,"").replace(/VAT (?:phần\s*[\d.,]+%\s*cọc|của khoản cọc\s*[\d.,]+%)/i,"");
+      return {k,own:pc(w),bank,fee,note:(/\(([^)]*)\)/.exec(v)||[])[1]||""}; }).filter(s=>s&&(s.own||s.bank||s.fee));
 }
 function fitText(o){
   const pre=o.steps.filter(s=>!/bàn giao/i.test(s.k)).reduce((a,s)=>a+s.own,0);
@@ -381,20 +409,20 @@ function renderOpts(){
   const base=n($("pc-price").value)/CALC.f, cur=O[CALC.sel], price=base*cur.f*1e9, amt=p=>money(price*p/100), pf=p=>String(p).replace(".",",")+"%";
   /* gộp các đợt liền nhau cùng % thành 1 dòng */
   const rows=[]; cur.steps.forEach(s=>{ const L=rows[rows.length-1], d=/^Đợt\s*(\d+)\s*·\s*(.+)$/i.exec(s.k);
-    if(d&&L&&L.d&&L.own===s.own&&!s.bank&&!s.fee){ L.n2=d[1]; L.t2=d[2]; L.cnt++; } else rows.push(Object.assign({},s,d?{d:1,n1:d[1],t1:d[2],cnt:1}:{})); });
+    rows.push(Object.assign({},s,d?{d:1,n1:d[1],t1:d[2],cnt:1}:{})); });
   let tOwn=0, tBank=0;
   const cell=(p,extra)=>p?`<b>${amt(p)}</b><i>${pf(p)}${extra||""}</i>`:`<span class="nil">–</span>`;
-  const trs=rows.map(r=>{ const lab=r.d&&r.cnt>1?`Đợt ${r.n1} → ${r.n2}`:r.k, sub=r.d&&r.cnt>1?`${r.cnt} đợt · ${r.t1} – ${r.t2}`:"";
+  const trs=rows.map(r=>{ const lab=r.d?`Đợt ${r.n1}`:r.k, sub=[r.d?`Chậm nhất ${r.t1}`:"", r.note].filter(Boolean).join(" · ");
     const k=r.cnt||1; tOwn+=(r.own*k+r.fee); tBank+=r.bank;
     const own=r.own?`<b>${amt(r.own)}</b><i>${pf(r.own)}${k>1?" mỗi đợt":""}</i>`:"";
     const fee=r.fee?`<b class="fee">${r.own?"+ ":""}${amt(r.fee)}</b><i>phí bảo trì ${pf(r.fee)}</i>`:"";
     return `<tr><th>${esc(lab)}${sub?`<i>${esc(sub)}</i>`:""}</th><td>${own+fee||`<span class="nil">–</span>`}</td><td>${cell(r.bank)}</td></tr>`; }).join("");
   const tot=`<tr class="tot"><th>Tổng cộng</th><td><b>${money(price*tOwn/100)}</b></td><td>${tBank?`<b>${money(price*tBank/100)}</b>`:`<span class="nil">–</span>`}</td></tr>`;
   /* phần vay: ân hạn gốc & lãi theo từng giai đoạn */
-  let grace="";
+  let grace=""; CALC.graceM=0;
   if(tBank){ const L=price*tBank/100, h=(/Hỗ trợ lãi:\s*([^;]+)/i.exec(cur.txt)||[])[1]||CALC.note;
     const z=/0%\s*(?:lãi(?: suất)?)?\s*((?:đến|trong)[^,;]*?(?:\([^)]*\))?)(?=,|;|$)/i.exec(h), af=/sau đó\s*(?:tối đa\s*)?([\d.,]+)%\/năm\s*trong\s*(\d+)\s*tháng/i.exec(h), g=/ân hạn gốc\s*(\d+)\s*tháng/i.exec(h);
-    const yrs=n($("pc-yrs").value)||25, rr=(n($("pc-rate").value)||7.5)/1200, mm=Math.max(1,Math.round(yrs*12)-(af?+af[2]:0));
+    const yrs=n($("pc-yrs").value)||25, rr=(n($("pc-rate").value)||7.5)/1200, mm=Math.max(1,Math.round(yrs*12)-(af?+af[2]:0)); CALC.graceM=af?+af[2]:0;
     const li=[];
     if(z){ const dm=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(z[1]); let mo="";
       if(dm){ const s0=new Date(Date.now()+37*864e5), e0=new Date(+dm[3],+dm[2]-1,+dm[1]); const k=(e0.getFullYear()-s0.getFullYear())*12+e0.getMonth()-s0.getMonth(); if(k>0) mo=`tối đa khoảng ${k} tháng`; }
@@ -417,10 +445,19 @@ function pcalc(){
   const O=CALC.opts||[], noPkg=O.length>1&&!O[CALC.sel].loan;
   const zero=!noPkg&&/0%/.test(CALC.note), grace=/ân hạn gốc/i.test(CALC.note);
   $("pc-promo").textContent=noPkg?"Trả lãi ngay khi giải ngân":zero?(grace?"Không trả gốc, không trả lãi":"Không trả lãi"):"Theo chính sách ngân hàng";
-  $("pc-promoN").textContent=noPkg?"Ưu đãi "+(CALC.note||"0% lãi")+" chỉ áp dụng khi chọn phương án vay ngân hàng":CALC.note; $("pc-after").textContent=money(L/m+L*r);
+  $("pc-promoN").textContent=noPkg?"Ưu đãi "+(CALC.note||"0% lãi")+" chỉ áp dụng khi chọn phương án vay ngân hàng":CALC.note;
+  /* có nút chọn phương án: bảng 2 cột + khung trả nợ đã nói đủ → ô kết quả chỉ giữ số trả hàng tháng, tính cùng cách với khung trả nợ */
+  const act=O.length>1, gm=act&&!noPkg?(CALC.graceM||0):0, mm=Math.max(1,m-gm);
+  ["pc-own","pc-loan","pc-promo"].forEach(id=>{ $(id).parentElement.hidden=act; });
+  const lab=$("pc-after").parentElement.querySelector("small");
+  lab.textContent=!act?"Hết ưu đãi, tháng đầu trả khoảng":noPkg?`Nếu vay ngân hàng ${Math.min(100,n("pc-ltv"))}% (${money(L)}), mỗi tháng trả khoảng`:`Hết ân hạn, mỗi tháng trả khoảng (vay ${money(L)})`;
+  $("pc-after").textContent=money(L/mm+L*r);
 }
 $("pcForm").addEventListener("input", e=>{ renderOpts(); pcalc(); }); $("pcForm").addEventListener("submit", e=>e.preventDefault());
-$("pdHot").addEventListener("click", e=>{ const b=e.target.closest("[data-calc]"); if(!b) return; $("pc-price").value=b.dataset.calc.replace(".",","); if((CALC.opts||[]).length){ CALC.sel=0; CALC.f=CALC.opts[0].f; } renderOpts(); pcalc(); $("pdCalcBox").scrollIntoView({behavior:"smooth",block:"start"}); });
+$("pdHot").addEventListener("click", e=>{ const b=e.target.closest("[data-calc]"); if(!b) return; const O=CALC.opts||[], li=b.dataset.loan?O.findIndex(o=>o.loan):-1, v=parseFloat(b.dataset.calc);
+  if(O.length&&li>0){ CALC.sel=li; CALC.f=O[li].f; $("pc-price").value=String(+(v/O[0].f*O[li].f).toFixed(2)).replace(".",","); }
+  else { $("pc-price").value=b.dataset.calc.replace(".",","); if(O.length){ CALC.sel=0; CALC.f=O[0].f; } }
+  renderOpts(); pcalc(); $("pdCalcBox").scrollIntoView({behavior:"smooth",block:"start"}); });
 function buildToc(){
   const secs=[...$("pd").querySelectorAll(".pd-body [data-toc]")].filter(e=>!e.hidden&&e.innerHTML.trim());
   $("pdToc").innerHTML=secs.map(e=>`<a href="#${e.id}" data-go="${e.id}">${esc(e.dataset.toc)}</a>`).join("");
@@ -514,8 +551,11 @@ function openProject(i, fromRoute){
   $("pdVids").innerHTML=vids.map(v=>`<a href="${esc(safeUrl(v.url))}" target="_blank" rel="noopener">${I.play}${esc(v.title)}</a>`).join("");
   renderRich(p);
   const hr=hotRows(p); $("pdHotBox").hidden=!hr.length; $("pdHotT").textContent=hr.length+" căn giá tốt nhất tại "+p.name;
-  $("pdHot").innerHTML=hr.map(r=>`<div class="hr"><div><strong>${esc(r.type)} · ${esc(r.area)}</strong>${esc([r.floor&&("Tầng "+String(r.floor).replace(/^tầng\s*/i,"")), r.dir&&("Hướng "+r.dir)].filter(Boolean).join(" · "))}</div><b>${esc(r.price)}<small>Giá TT sớm</small></b><span style="display:flex;gap:14px;align-items:center">${hotAsk(p,r,"","Hỏi căn này →")}<button type="button" class="ca" data-calc="${esc(String(hotNum(r)))}">Tính vay</button></span></div>`).join("");
-  renderPolicy(p); renderInfo(p); renderLoc(p); renderProg(p); setupCalc(p); renderLead(p); $("alProj").innerHTML=alertHtml(p.name);
+  /* phương án vay có giá rõ ràng → "Vay 70%: vốn ban đầu ~X" (giá gói vay suy từ giá TT sớm) */
+  const LO=calcOpts(p), lo=LO.find(o=>o.loan), loOwn=lo?lo.steps.filter(s=>!/bàn giao/i.test(s.k)).reduce((a,s)=>a+s.own,0):0, loBank=lo?lo.steps.reduce((a,s)=>a+s.bank,0):0;
+  const vonLine=r=>lo&&loOwn&&loBank&&hotNum(r)?`<em class="hr-von">Vay ${String(loBank).replace(".",",")}%: vốn ban đầu <span class="v">~${money(hotNum(r)*1e9*lo.f/LO[0].f*loOwn/100)}</span> · ${esc(lo.head.replace(/^0%\s*lãi/i,"0đ lãi"))}</em>`:"";
+  $("pdHot").innerHTML=hr.map(r=>`<div class="hr"><div><strong>${esc(r.type)} · ${esc(r.area)}</strong>${esc([r.floor&&("Tầng "+String(r.floor).replace(/^tầng\s*/i,"")), r.dir&&("Hướng "+r.dir)].filter(Boolean).join(" · "))}${vonLine(r)}</div><b>${esc(r.price)}<small>Giá TT sớm</small></b><span style="display:flex;gap:14px;align-items:center">${hotAsk(p,r,"","Hỏi căn này →")}<button type="button" class="ca" data-calc="${esc(String(hotNum(r)))}"${vonLine(r)?' data-loan="1"':""}>Tính vay</button></span></div>`).join("");
+  renderPolicy(p); renderInfo(p); renderLoc(p); renderProg(p); setupCalc(p); renderLead(p); $("alProj").innerHTML=""; $("alProj").hidden=true;
   const z=digits(P.zalo||P.phone), t0=digits(P.phone); $("pdDock").innerHTML=(t0?`<a class="btn line" href="tel:${t0}">${I.phone}Gọi ngay</a>`:"")+(z?`<a class="btn zalo" href="https://zalo.me/${z}" target="_blank" rel="noopener" data-zmsg="${esc(zaloMsg(p))}">Nhận bảng giá Zalo</a>`:"");
   const tel=digits(P.phone);
   const segs=String(p.price||"").split(/\s*·\s*/).map(x=>x.match(/^(.+?)\s+từ\s+(.+)$/i)).filter(Boolean);
