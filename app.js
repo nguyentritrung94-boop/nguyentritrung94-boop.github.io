@@ -727,12 +727,17 @@ function fillLoanProjects(list){
   const L=list.filter(p=>String(p.loan||"").trim()&&(hotRows(p).length||prices(p).length));
   sel.innerHTML='<option value="">Tự nhập thông tin</option>'+L.map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join(""); sel.value=cur;
   sel.onchange=()=>{ const p=L.find(x=>x.name===sel.value), pol=$("ln-pol");
-    if(!p){ pol.hidden=true; return; }
-    const a=String(p.loan).split(/\s*\|\s*/), note=a[2]||"", h=hotRows(p)[0], pr=h?hotNum(h):Math.min(...prices(p));
+    if(!p){ pol.hidden=true; $("ln-unitL").hidden=true; return; }
+    /* danh sách căn đang có (cột "căn tốt" cập nhật hằng tuần), rẻ nhất lên đầu và được chọn sẵn */
+    const U=hotRows(p).slice().sort((x,y)=>hotNum(x)-hotNum(y)), us=$("ln-unit");
+    us.innerHTML=U.map((r,k)=>`<option value="${k}">${esc([r.type,r.area].filter(Boolean).join(" · "))} — ${esc(String(r.price))}${/tỷ/i.test(r.price)?"":" tỷ"}</option>`).join("")+(U.length?'<option value="">Căn khác: tự nhập giá</option>':"");
+    $("ln-unitL").hidden=!U.length;
+    us.onchange=()=>{ const r=U[+us.value]; if(us.value!==""&&r){ $("ln-price").value=String(hotNum(r)).replace(".",","); loan(); } else { $("ln-price").focus(); } };
+    const a=String(p.loan).split(/\s*\|\s*/), note=a[2]||"", h=U[0], pr=h?hotNum(h):Math.min(...prices(p));
     EST=0; const sp=/0\s*%/.test(note)?supMonths(p,note):0;
     $("ln-price").value=String(pr).replace(".",","); $("ln-ltv").value=parseFloat(a[0])||70; $("ln-rate").value=a[1]||"9,5";
     $("ln-sup").value=sp; $("ln-grace").value=Math.max(sp,24);
-    pol.innerHTML=`<b>Chính sách ${esc(p.name)}:</b> vay đến ${esc(parseFloat(a[0])||70)}%${note?" · "+esc(note):""}. Giá căn rẻ nhất đang mở bán${h?" ("+esc(h.type)+")":""}.${EST?" Thời gian hỗ trợ lãi ước tính "+EST+" tháng vì chưa có ngày bàn giao.":""}`; pol.hidden=false;
+    pol.innerHTML=`<b>Chính sách ${esc(p.name)}:</b> vay đến ${esc(parseFloat(a[0])||70)}%${note?" · "+esc(note):""}. ${h?"Giá các căn đang mở bán cập nhật "+esc((document.querySelector(".hotDate")||{}).textContent||"")+"; bấm ô Chọn căn để xem căn khác.":""}${EST?" Thời gian hỗ trợ lãi ước tính "+EST+" tháng vì chưa có ngày bàn giao.":""}`; pol.hidden=false;
     const need=document.querySelector('#tinh-vay [data-need]'); if(need) need.dataset.need="Cần phương án vay dự án "+p.name;
     loan(); };
 }

@@ -1160,6 +1160,10 @@ h1,h2,h3{font-variant-numeric:lining-nums}
 .pd .pd-bar .pd-toc a{padding:6px 12px;font-size:12px}
 .pd [data-toc]{scroll-margin-top:var(--barH,150px)!important}
 @media(max-width:640px){.pd .pd-bar .pd-toc{gap:5px}.pd .pd-bar .pd-toc a{padding:5px 9px;font-size:11px;letter-spacing:.04em}.pd .pd-tocw.wrap{padding-bottom:8px}}
+#ln-unitL[hidden]{display:none!important}
+#ln-unit{font-size:15px;text-overflow:ellipsis}
+.loan .res .btn.gold{background:var(--gold2)!important;border-color:var(--gold2)!important;color:var(--ink)!important}
+.loan .res .btn.gold:hover{background:#fff!important;border-color:#fff!important}
 .pc-det{margin:-8px 0 6px;border:1px solid var(--ink);border-top:0;padding:0 12px 12px;background:#fff}
 .pc-det .pc-sched{margin-top:12px}
 .pc-det>p{margin:10px 0 0}
