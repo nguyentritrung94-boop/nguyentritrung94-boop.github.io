@@ -213,13 +213,13 @@ const cmpInfo = (p, re) => ((pairs(p.info).find(([k])=>re.test(k))||[])[1]||"");
 function renderCompare(){
   if(!PROJECTS.length) return;
   const names=PROJECTS.map(p=>p.name);
-  try{ const q=sessionStorage.getItem("cmp1"); if(q){ sessionStorage.removeItem("cmp1"); CMP=[q,...CMP.filter(x=>x!==q)].slice(0,3); window.__cmpGo=1; setTimeout(()=>{ window.__cmpGo=0; },5000); } }catch(x){}
-  CMP=CMP.filter(n=>names.includes(n));
-  if(CMP.filter(Boolean).length<2){ const def=PROJECTS.filter(p=>cmpBest(p)&&!/sắp/i.test(p.badge||"")).sort((a,b)=>cmpBest(a).v-cmpBest(b).v).map(p=>p.name); const have=CMP.filter(Boolean); CMP=[...have,...def.filter(n=>!have.includes(n))].slice(0,have.length?2:3); }
-  $("cmpPick").innerHTML=[0,1,2].map(k=>`<select data-k="${k}" aria-label="Dự án thứ ${k+1}"><option value="">${k<2?"Chọn dự án":"+ Thêm dự án (không bắt buộc)"}</option>${names.map(n=>`<option${CMP[k]===n?" selected":""}>${esc(n)}</option>`).join("")}</select>`).join("");
+  try{ const q=sessionStorage.getItem("cmp1"); if(q){ sessionStorage.removeItem("cmp1"); CMP=[q,...CMP.filter(x=>x!==q)].slice(0,2); window.__cmpGo=1; setTimeout(()=>{ window.__cmpGo=0; },5000); } }catch(x){}
+  CMP=CMP.filter(n=>names.includes(n)).slice(0,2);
+  if(CMP.filter(Boolean).length<2){ const def=PROJECTS.filter(p=>cmpBest(p)&&!/sắp/i.test(p.badge||"")).sort((a,b)=>cmpBest(a).v-cmpBest(b).v).map(p=>p.name); const have=CMP.filter(Boolean); CMP=[...have,...def.filter(n=>!have.includes(n))].slice(0,2); }
+  $("cmpPick").innerHTML=[0,1].map(k=>`<select data-k="${k}" aria-label="Dự án thứ ${k+1}"><option value="">Chọn dự án</option>${names.map(n=>`<option${CMP[k]===n?" selected":""}>${esc(n)}</option>`).join("")}</select>`).join("");
   const L=CMP.map(n=>PROJECTS.find(p=>p.name===n)).filter(Boolean);
   if(!L.length){ $("cmp").innerHTML=`<tbody><tr><td>Chọn dự án để so sánh.</td></tr></tbody>`; return; }
-  $("cmp").style.minWidth=(100+L.length*175)+"px";
+  $("cmp").style.minWidth=""; /* 2 dự án: vừa màn hình, không vuốt ngang */
   const best=L.map(cmpBest), lo=Math.min(...best.filter(Boolean).map(b=>b.v));
   const loan=p=>String(p.loan||"").split(/\s*\|\s*/);
   const row=(h,f)=>`<tr><th scope="row">${h}</th>${L.map(f).join("")}</tr>`;
@@ -240,7 +240,7 @@ function renderCompare(){
   </tbody>`;
 }
 $("cmpPick").addEventListener("change", e=>{ const s=e.target.closest("select"); if(!s) return; CMP[+s.dataset.k]=s.value; CMP=[...CMP]; renderCompare(); });
-$("pdCmp").addEventListener("click", e=>{ e.preventDefault(); const n=CUR_PROJ; CMP=[n,...CMP.filter(x=>x&&x!==n)].slice(0,3); renderCompare(); try{ if(document.querySelector(".seo-proj")) sessionStorage.setItem("cmp1",n); }catch(x){} PUSHED=false; goHome("#so-sanh"); $("so-sanh").scrollIntoView(); });
+$("pdCmp").addEventListener("click", e=>{ e.preventDefault(); const n=CUR_PROJ; CMP=[n,...CMP.filter(x=>x&&x!==n)].slice(0,2); renderCompare(); try{ if(document.querySelector(".seo-proj")) sessionStorage.setItem("cmp1",n); }catch(x){} PUSHED=false; goHome("#so-sanh"); $("so-sanh").scrollIntoView(); });
 
 /* đăng ký nhận tin khi có căn giá tốt / chính sách mới — khách vào Sổ Khách Hàng (03/12/2026) */
 const AL_BUD=["Dưới 3 tỷ","3 – 5 tỷ","5 – 10 tỷ","Trên 10 tỷ"];

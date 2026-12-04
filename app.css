@@ -861,7 +861,7 @@ footer b{font-size:22px}
 @media (max-width:700px){.pl{grid-template-columns:1fr;padding:20px 18px}.pl h4{font-size:19px}}
 /* so sánh dự án (03/12/2026) */
 .cmp-sec{border-top:1px solid var(--line)}
-.cmp-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 auto 16px;max-width:900px}
+.cmp-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 auto 16px;max-width:900px}
 .cmp-pick select{font:inherit;font-size:15px;padding:11px 12px;border:1px solid #DED7D2;border-radius:var(--r-s);background:#fff;color:var(--ink);width:100%}
 .cmp-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:#fff;box-shadow:var(--sh)}
 .cmp{width:100%;border-collapse:collapse;font-size:14.5px}
@@ -879,7 +879,7 @@ footer b{font-size:22px}
 .cmp-swipe{display:none;font-size:12.5px;color:var(--muted);margin:0 0 8px;text-align:right}
 .cmp-note{font-size:12.5px;color:var(--muted);margin-top:10px;text-align:center}
 .pd-cmp{display:inline-block;margin:-6px 0 24px;font-weight:600;color:var(--orange)}
-@media (max-width:600px){.cmp-swipe{display:block}.cmp-pick{grid-template-columns:1fr}.cmp tbody th{width:96px;font-size:13px}.cmp{font-size:13.5px}.cmp thead img{height:70px}}
+@media (max-width:600px){.cmp-swipe{display:none}.cmp-pick{grid-template-columns:1fr 1fr;gap:8px}.cmp-pick select{font-size:13.5px;padding:10px 8px}.cmp th,.cmp td{padding:9px 8px}.cmp tbody th{width:96px;font-size:13px}.cmp{font-size:13.5px}.cmp thead img{height:70px}}
 
 /* đăng ký nhận tin căn giá tốt (03/12/2026) */
 .al{margin-top:26px;border-radius:var(--r);background:#fff;border:1px solid var(--line);border-top:4px solid var(--orange);box-shadow:var(--sh);padding:22px 24px;display:grid;grid-template-columns:1fr 1.25fr;gap:16px 28px;align-items:start}
@@ -1071,6 +1071,15 @@ footer{background:var(--ink)}
 .hc.top .hc-pr b{font-size:32px!important}
 .hc.top::before{content:"★ Giá tốt nhất"!important;font-size:12.5px!important;padding:6px 12px!important;background:var(--gold2)!important;color:var(--ink)!important;font-weight:700!important}
 .hc.top{box-shadow:0 0 0 2px var(--orange) inset,0 18px 40px -22px rgba(18,26,38,.55)!important}
+/* nhãn "Giá tốt nhất" luôn 1 dòng, nằm gọn góc trên ảnh — không che chữ loại căn (iPad 5 cột) */
+/* dòng giới thiệu cạnh logo: 2 tầng chữ, gạch vàng mảnh — kiểu thương hiệu cao cấp */
+.brand{align-items:center!important}
+.brand .bc-s{display:flex;flex-direction:column;justify-content:center;gap:4px;border-left:0!important;padding-left:18px!important;position:relative;line-height:1;white-space:nowrap}
+.brand .bc-s::before{content:"";position:absolute;left:0;top:-3px;bottom:-3px;width:1px;background:linear-gradient(to bottom,transparent,var(--orange) 25%,var(--orange) 75%,transparent)}
+.brand .bc-s b{font-family:Montserrat,var(--font);font-weight:600;font-size:9.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--ink)}
+.brand .bc-s em{font-family:Prata,var(--serif);font-style:normal;font-weight:400;font-size:14.5px;letter-spacing:.02em;color:var(--orange)}
+.brand .bc-s em span{font-style:normal;font-size:6.5px;vertical-align:middle;margin:0 6px;position:relative;top:-1px;opacity:.75}
+.hc.top::before{top:8px!important;left:8px!important;white-space:nowrap;letter-spacing:.06em!important;font-size:11px!important;padding:5px 9px!important;line-height:1.2}
 .hc-t{font-weight:700}
 .hot-head h2{font-size:clamp(32px,4vw,50px)!important}
 .hot-lead{font-size:16.5px!important;border-left-width:4px!important;box-shadow:var(--sh)}
