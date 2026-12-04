@@ -525,7 +525,7 @@ function renderHot(list){
   $("hotGrid").innerHTML=items.map(({p,i,r})=>{ const c=img(p.image); return `<div class="hc" data-n="${hotNum(r)}">
     <a class="hc-img" href="/${slug(p.name)}" data-i="${i}" style="${c?`background-image:url('${esc(c)}')`:""}"><span>${esc(r.type)}</span></a>
     <div class="hc-b"><a class="hc-p" href="/${slug(p.name)}" data-i="${i}">${esc(p.name)}</a>
-    <div class="hc-t">${esc(r.type)} · ${esc(r.area)}</div><div class="hc-m">${esc([r.floor&&("Tầng "+String(r.floor).replace(/^tầng\s*/i,"")), r.dir&&("Hướng "+r.dir)].filter(Boolean).join(" · "))}</div>
+    <div class="hc-t">${esc(r.type)} · ${esc(r.area)}</div>
     <div class="hc-pr"><b>${esc(r.price)}</b><small>Giá TT sớm</small></div>
     ${hotAsk(p,r,"btn zalo","Hỏi căn này qua Zalo")}</div></div>`; }).join("");
   draw();
