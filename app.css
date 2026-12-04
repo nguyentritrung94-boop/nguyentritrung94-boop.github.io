@@ -1116,6 +1116,7 @@ h1,h2,h3{font-variant-numeric:lining-nums}
 .pc-grace li span{display:block;color:var(--muted);font-size:12.5px}
 .pc-grace li b{display:block;font-family:var(--font);font-weight:700;font-size:15px;font-variant-numeric:lining-nums tabular-nums}
 .pc-grace li i{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+.pc-grace ul+p{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
 .pc-grace p{margin:0;font-size:13px;color:var(--ink)}
 .pc-sched ul{list-style:none;margin:0;padding:0}
 .pc-sched li{display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}
@@ -1125,4 +1126,13 @@ h1,h2,h3{font-variant-numeric:lining-nums}
 .pc-opt button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
 .pc-opt button[aria-pressed="true"] span{color:rgba(255,255,255,.75)}
 .pc-opt p{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+#pdCalcBox .pc[hidden]{display:none!important}
+.pc-cta{margin-top:12px;display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;padding:16px 18px}
+.pc-cta[hidden]{display:none!important}
+.pc-cta b{display:block;font-size:16px}.pc-cta span{display:block;font-size:13px;color:rgba(255,255,255,.78);margin-top:3px}
+.pc-cta .btn{flex:none;white-space:nowrap}
+@media(max-width:640px){.pc-cta{flex-direction:column;align-items:stretch}}
+.pc-det{margin:-8px 0 6px;border:1px solid var(--ink);border-top:0;padding:0 12px 12px;background:#fff}
+.pc-det .pc-sched{margin-top:12px}
+.pc-det>p{margin:10px 0 0}
 .pc-r>div[hidden]{display:none!important}

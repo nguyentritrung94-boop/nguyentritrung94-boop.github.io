@@ -428,12 +428,24 @@ function renderOpts(){
       if(dm){ const s0=new Date(Date.now()+37*864e5), e0=new Date(+dm[3],+dm[2]-1,+dm[1]); const k=(e0.getFullYear()-s0.getFullYear())*12+e0.getMonth()-s0.getMonth(); if(k>0) mo=`tối đa khoảng ${k} tháng`; }
       li.push(`<li><span>Từ khi giải ngân ${esc(z[1].replace(/đủ điều kiện /i,""))}</span><b>0đ gốc · 0đ lãi${mo?" · "+mo:""}</b>${mo?`<i>Tính từ lúc ngân hàng giải ngân (khoảng 30 ngày sau ký HĐMB); bàn giao sớm thì giai đoạn này ngắn hơn</i>`:""}</li>`); }
     if(af) li.push(`<li><span>${af[2]} tháng tiếp theo</span><b>${g&&+g[1]>=+af[2]?"0đ gốc · ":""}lãi ≈ ${money(L*parseFloat(af[1].replace(",","."))/1200)}/tháng</b><i>Lãi suất tối đa ${af[1]}%/năm, phần vượt chủ đầu tư hỗ trợ${g&&+g[1]>=+af[2]?"; chưa phải trả gốc":""}</i></li>`);
-    li.push(`<li><span>Sau đó</span><b>gốc + lãi ≈ ${money(L/mm+L*rr)}/tháng</b><i>Tính với lãi suất ${$("pc-rate").value||"7,5"}%/năm và thời hạn ${yrs} năm ở ô bên dưới; dư nợ giảm dần</i></li>`);
+    li.push(`<li><span>Sau đó</span><b>gốc + lãi ≈ ${money(L/mm+L*rr)}/tháng</b><i>Tạm tính lãi ${$("pc-rate").value||"7,5"}%/năm, vay ${yrs} năm; lãi thả nổi thực tế có thể cao hơn; dư nợ giảm dần</i></li>`);
     grace=`<div class="pc-grace"><small>Phần vay ngân hàng ≈ ${money(L)} · trả như thế nào</small><ul>${li.join("")}</ul></div>`;
-  } else { const v=(CALC.plus||[]).find(l=>/vay/i.test(l)); if(v) grace=`<div class="pc-grace"><small>Phương án này đóng bằng vốn tự có, không bắt buộc vay</small><p>${esc(v)}</p></div>`; }
-  box.innerHTML=`<small>Chọn phương án thanh toán</small><div class="seg">${O.map((o,i)=>`<button type="button" data-opt="${i}" aria-pressed="${i===CALC.sel}"><b>${esc(o.name)}</b><span>${esc(fitText(o))}</span><em>${i?"≈ ":""}${String((base*o.f).toFixed(2)).replace(".",",")} tỷ</em></button>`).join("")}</div>
-  <div class="pc-sched"><small>Tiền cần đóng theo từng mốc · ${esc(cur.name)}</small><table><thead><tr><th>Mốc</th><th>Vốn tự có</th><th>Ngân hàng</th></tr></thead><tbody>${trs}${tot}</tbody></table></div>${grace}
-  <p>Giá và số tiền các mốc là ước tính từ giá thanh toán sớm theo chính sách của chủ đầu tư; số chính xác còn tùy thuế VAT và phí bảo trì của từng căn.${cur.sodo?" Đợt nhận sổ được trừ vào tiền cọc, không phải đóng thêm.":""}</p>`;
+  } else { const v=(CALC.plus||[]).find(l=>/vay/i.test(l));
+    /* không bắt buộc vay, nhưng nếu có gói vay thêm (vd Techcombank) thì tính trả nợ theo gói đó */
+    const ig=v&&/(\d+)\s*tháng đầu chưa trả lãi/i.exec(v), pg=v&&/(\d+)\s*tháng chưa trả gốc/i.exec(v), cap=v&&/lãi tối đa\s*([\d.,]+)%\/năm\s*trong\s*(\d+)\s*tháng/i.exec(v);
+    if(v&&(ig||pg||cap)){ const bk=(/vay thêm\s+([^\s]+)/i.exec(v)||[])[1]||"ngân hàng", mx=+((/đến\s*(\d+)%/i.exec(v)||[])[1]||70);
+      const ltv=Math.min(mx,n($("pc-ltv").value)||mx), L=price*ltv/100, yrs=n($("pc-yrs").value)||25, rr=(n($("pc-rate").value)||7.5)/1200;
+      const a=ig?+ig[1]:0, b=pg?+pg[1]:0, cr=cap?parseFloat(cap[1].replace(",",".")):rr*1200, cm=cap?+cap[2]:0, mm=Math.max(1,Math.round(yrs*12)-b); CALC.graceM=b; CALC.bk=bk;
+      const li=[]; if(a) li.push(`<li><span>Tối đa ${a} tháng đầu</span><b>0đ gốc · 0đ lãi</b></li>`);
+      if(b>a) li.push(`<li><span>${a?`Tháng ${a+1} – ${b}`:`${b} tháng đầu`}</span><b>0đ gốc · lãi ≈ ${money(L*cr/1200)}/tháng</b><i>Lãi suất tối đa ${String(cr).replace(".",",")}%/năm${cm?` trong ${cm} tháng đầu`:""}; chưa phải trả gốc</i></li>`);
+      li.push(`<li><span>Sau đó</span><b>gốc + lãi ≈ ${money(L/mm+L*rr)}/tháng</b><i>Tạm tính lãi ${$("pc-rate").value||"7,5"}%/năm, vay ${yrs} năm; lãi thả nổi thực tế có thể cao hơn${b?`, trả gốc trong ${Math.round(mm/12*10)/10} năm còn lại`.replace(".",","):""}; dư nợ giảm dần</i></li>`);
+      const dk=(/Điều kiện:\s*(.+)$/i.exec(v)||[])[1];
+      grace=`<div class="pc-grace"><small>Phương án này không bắt buộc vay · nếu vay thêm ${esc(bk)} ${ltv}% ≈ ${money(L)}, trả như sau</small><ul>${li.join("")}</ul>${dk?`<p>Điều kiện: ${esc(dk)}</p>`:""}</div>`;
+    } else if(v) grace=`<div class="pc-grace"><small>Phương án này đóng bằng vốn tự có, không bắt buộc vay</small><p>${esc(v)}</p></div>`; }
+  /* tiến độ thanh toán của phương án đang chọn nằm ngay dưới nút của phương án đó */
+  const det=`<div class="pc-det"><div class="pc-sched"><small>Tiền cần đóng theo từng mốc · ${esc(cur.name)}</small><table><thead><tr><th>Mốc</th><th>Vốn tự có</th><th>Ngân hàng</th></tr></thead><tbody>${trs}${tot}</tbody></table></div>${grace}
+  <p>Giá và số tiền các mốc là ước tính từ giá thanh toán sớm theo chính sách của chủ đầu tư; số chính xác còn tùy thuế VAT và phí bảo trì của từng căn.${cur.sodo?" Đợt nhận sổ được trừ vào tiền cọc, không phải đóng thêm.":""}</p></div>`;
+  box.innerHTML=`<small>Chọn phương án thanh toán</small><div class="seg">${O.map((o,i)=>`<button type="button" data-opt="${i}" aria-pressed="${i===CALC.sel}"><b>${esc(o.name)}</b><span>${esc(fitText(o))}</span><em>${i?"≈ ":""}${String((base*o.f).toFixed(2)).replace(".",",")} tỷ</em></button>${i===CALC.sel?det:""}`).join("")}</div>`;
 }
 $("pcOpt").addEventListener("click", e=>{ const b=e.target.closest("[data-opt]"); if(!b) return; const i=+b.dataset.opt, o=CALC.opts[i]; if(!o||i===CALC.sel) return;
   const v=parseFloat(String($("pc-price").value).replace(/\s/g,"").replace(",",".")); if(isFinite(v)) $("pc-price").value=String(+(v/CALC.f*o.f).toFixed(2)).replace(".",",");
@@ -447,13 +459,16 @@ function pcalc(){
   $("pc-promo").textContent=noPkg?"Trả lãi ngay khi giải ngân":zero?(grace?"Không trả gốc, không trả lãi":"Không trả lãi"):"Theo chính sách ngân hàng";
   $("pc-promoN").textContent=noPkg?"Ưu đãi "+(CALC.note||"0% lãi")+" chỉ áp dụng khi chọn phương án vay ngân hàng":CALC.note;
   /* có nút chọn phương án: bảng 2 cột + khung trả nợ đã nói đủ → ô kết quả chỉ giữ số trả hàng tháng, tính cùng cách với khung trả nợ */
-  const act=O.length>1, gm=act&&!noPkg?(CALC.graceM||0):0, mm=Math.max(1,m-gm);
+  const act=O.length>1, gm=act?(CALC.graceM||0):0, mm=Math.max(1,m-gm);
   ["pc-own","pc-loan","pc-promo"].forEach(id=>{ $(id).parentElement.hidden=act; });
+  /* đã có nút phương án + bảng tiến độ + khung trả nợ → bỏ ô nhập/kết quả, thay bằng lời mời nhận bảng tính riêng */
+  document.querySelector("#pdCalcBox .pc").hidden=act; $("pcCta").hidden=!act; $("pcNote").hidden=act;
   const lab=$("pc-after").parentElement.querySelector("small");
-  lab.textContent=!act?"Hết ưu đãi, tháng đầu trả khoảng":noPkg?`Nếu vay ngân hàng ${Math.min(100,n("pc-ltv"))}% (${money(L)}), mỗi tháng trả khoảng`:`Hết ân hạn, mỗi tháng trả khoảng (vay ${money(L)})`;
+  lab.textContent=!act?"Hết ưu đãi, tháng đầu trả khoảng":noPkg?(gm?`Nếu vay thêm ${CALC.bk||""} ${Math.min(100,n("pc-ltv"))}% (${money(L)}), hết ân hạn mỗi tháng trả khoảng`:`Nếu vay ngân hàng ${Math.min(100,n("pc-ltv"))}% (${money(L)}), mỗi tháng trả khoảng`):`Hết ân hạn, mỗi tháng trả khoảng (vay ${money(L)})`;
   $("pc-after").textContent=money(L/mm+L*r);
 }
 $("pcForm").addEventListener("input", e=>{ renderOpts(); pcalc(); }); $("pcForm").addEventListener("submit", e=>e.preventDefault());
+$("pcCtaB").addEventListener("click", ()=>{ const l=$("pdLead"); l.scrollIntoView({block:"center"}); const i=l.querySelector('input[name="phone"]'); if(i) i.focus({preventScroll:true}); });
 $("pdHot").addEventListener("click", e=>{ const b=e.target.closest("[data-calc]"); if(!b) return; const O=CALC.opts||[], li=b.dataset.loan?O.findIndex(o=>o.loan):-1, v=parseFloat(b.dataset.calc);
   if(O.length&&li>0){ CALC.sel=li; CALC.f=O[li].f; $("pc-price").value=String(+(v/O[0].f*O[li].f).toFixed(2)).replace(".",","); }
   else { $("pc-price").value=b.dataset.calc.replace(".",","); if(O.length){ CALC.sel=0; CALC.f=O[0].f; } }
