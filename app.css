@@ -1041,7 +1041,8 @@ footer{background:var(--ink)}
 @keyframes hup{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 .sp-note,.ln-pol{background:var(--soft)!important;border-radius:0!important}
 .f .needs label:has(input:checked),.zq-t label:has(input:checked){background:var(--rose)!important}
-.cover{background:var(--soft)!important}.pd .pdf{background:var(--soft)!important;border-radius:0}
+.cover:not(.hero2){background:var(--soft)!important}
+.hero2{background:#121A26 var(--hbg) center 55%/cover no-repeat!important}.pd .pdf{background:var(--soft)!important;border-radius:0}
 .f .needs label,.zq-t label{border-radius:0!important}
 .seo-post h1{font-family:var(--serif)!important;font-weight:600!important}
 .pd .pd-img{overflow:hidden}.pd .pd-in{overflow-x:hidden}
