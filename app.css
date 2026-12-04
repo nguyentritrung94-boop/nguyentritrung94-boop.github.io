@@ -779,7 +779,7 @@ footer b{font-size:22px}
 .hc-pr b{font-size:32px!important;line-height:1.05}
 .hc-pr small{font-weight:700;color:var(--orange)!important}
 .hc.top{border:2px solid var(--orange);box-shadow:0 14px 34px rgba(155,28,36,.22);z-index:1}
-.hc.top::before{content:"Rẻ nhất";position:absolute;top:10px;left:10px;z-index:2;background:#FFD54A;color:#3A1A00;font-size:12.5px;font-weight:800;letter-spacing:.02em;padding:5px 12px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.hc.top::before{content:"Giá tốt nhất";position:absolute;top:10px;left:10px;z-index:2;background:#FFD54A;color:#3A1A00;font-size:12.5px;font-weight:800;letter-spacing:.02em;padding:5px 12px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .hc.top .hc-pr{background:var(--orange)}.hc.top .hc-pr b,.hc.top .hc-pr small{color:#fff!important}
 @media (min-width:601px){.hot-grid .hc-pr b{font-size:30px!important}}
 /* dòng giới thiệu căn giá tốt nổi bật (01/12/2026) */
@@ -1069,7 +1069,7 @@ footer{background:var(--ink)}
 .hc-pr small{color:var(--ink)!important;font-weight:600;letter-spacing:.1em}
 .hc.top .hc-pr{background:var(--ink)!important;border-color:var(--ink)!important}
 .hc.top .hc-pr b{font-size:32px!important}
-.hc.top::before{content:"★ Rẻ nhất"!important;font-size:12.5px!important;padding:6px 12px!important;background:var(--gold2)!important;color:var(--ink)!important;font-weight:700!important}
+.hc.top::before{content:"★ Giá tốt nhất"!important;font-size:12.5px!important;padding:6px 12px!important;background:var(--gold2)!important;color:var(--ink)!important;font-weight:700!important}
 .hc.top{box-shadow:0 0 0 2px var(--orange) inset,0 18px 40px -22px rgba(18,26,38,.55)!important}
 .hc-t{font-weight:700}
 .hot-head h2{font-size:clamp(32px,4vw,50px)!important}

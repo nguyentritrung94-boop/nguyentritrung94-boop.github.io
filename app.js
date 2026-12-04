@@ -225,7 +225,7 @@ function renderCompare(){
   const row=(h,f)=>`<tr><th scope="row">${h}</th>${L.map(f).join("")}</tr>`;
   const td=v=>`<td>${v?esc(v):"<small>Đang cập nhật</small>"}</td>`;
   $("cmp").innerHTML=`<thead><tr><th></th>${L.map(p=>`<th scope="col">${img(p.image)?`<img src="${esc(img(p.image))}" alt="" loading="lazy">`:""}<b>${esc(p.name)}</b></th>`).join("")}</tr></thead><tbody>
-  ${row("Căn rẻ nhất",(p,k)=>{ const b=best[k]; return b?`<td class="${L.length>1&&b.v===lo?"best":""}"><span class="pr">${esc(b.t)}</span>${b.s?`<small>${esc(b.s)}</small>`:""}${L.length>1&&b.v===lo?`<span class="tag">Rẻ nhất</span>`:""}</td>`:`<td><small>Chưa có giá – liên hệ</small></td>`; })}
+  ${row("Căn giá tốt nhất",(p,k)=>{ const b=best[k]; return b?`<td class="${L.length>1&&b.v===lo?"best":""}"><span class="pr">${esc(b.t)}</span>${b.s?`<small>${esc(b.s)}</small>`:""}${L.length>1&&b.v===lo?`<span class="tag">Giá tốt nhất</span>`:""}</td>`:`<td><small>Chưa có giá – liên hệ</small></td>`; })}
   ${row("Giá theo loại căn",p=>td((p.price||"").split(/\s*·\s*/).join(" · ")))}
   ${row("Trạng thái",p=>td(p.badge))}
   ${row("Vị trí",p=>td([p.location,regionOf(p)].filter(Boolean).filter((x,k,a)=>!(k&&a[0].includes(x))).join(" · ")))}
@@ -401,7 +401,7 @@ function optSteps(txt){
 function fitText(o){
   const pre=o.steps.filter(s=>!/bàn giao/i.test(s.k)).reduce((a,s)=>a+s.own,0);
   if(o.loan) return "Chỉ cần tự trả "+String(pre).replace(".",",")+"% · "+o.head.replace(/^0% lãi/i,"không trả lãi");
-  if(o.f<1) return "Có sẵn tiền · giá rẻ nhất ("+o.head.toLowerCase()+")";
+  if(o.f<1) return "Có sẵn tiền · giá tốt nhất ("+o.head.toLowerCase()+")";
   const m=/(\d+)\s*tháng\/đợt\s*(\d+(?:[.,]\d+)?%)/i.exec(o.head);
   return "Không cần vay · trả dần"+(m?" "+m[2]+" mỗi "+m[1]+" tháng":" theo tiến độ");
 }
