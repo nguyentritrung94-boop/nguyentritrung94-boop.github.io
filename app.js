@@ -504,6 +504,8 @@ const flr = f => { f=String(f||"").replace(/^tầng\s*/i,"").trim(); if(/^\d+x$/
 const hotRows = p => lines(p.hot).map(l=>{ const a=l.split(/\s*\|\s*/); return {type:a[0]||"",area:a[1]||"",floor:flr(a[2]),dir:a[3]||"",price:a[4]||"",vay:a[5]||""}; }).filter(r=>r.type&&r.price);
 const hotNum = r => parseFloat(String(r.price).replace(",","."))||1e9;
 /* cột thứ 6 của "căn tốt" = giá căn khi chọn phương án vay (theo bảng hàng SalePro) */
+/* nhà phố liền kề: chính sách vay riêng → không dùng máy tính vay căn hộ */
+const isLK = r => /liền kề|nhà phố/i.test(r.type);
 const vayNum = r => parseFloat(String(r.vay||"").replace(",","."))||0;
 const hotMeta = r => [r.area, r.floor&&("Tầng "+String(r.floor).replace(/^tầng\s*/i,"")), r.dir&&("Hướng "+r.dir)].filter(Boolean).join(" · ");
 const hotMsg = (p,r) => `Chào anh, em quan tâm căn ${r.type} ${r.area}${r.floor?" tầng "+r.floor:""}${r.dir?" hướng "+r.dir:""} dự án ${p.name}, giá ${r.price}. Căn này còn không anh?`;
@@ -573,8 +575,8 @@ function openProject(i, fromRoute){
   const hr=hotRows(p); $("pdHotBox").hidden=!hr.length; $("pdHotT").textContent=hr.length+" căn giá tốt nhất tại "+p.name;
   /* phương án vay có giá rõ ràng → "Vay 70%: vốn ban đầu ~X" (giá gói vay suy từ giá TT sớm) */
   const LO=calcOpts(p), lo=LO.find(o=>o.loan), loOwn=lo?lo.steps.filter(s=>!/bàn giao/i.test(s.k)).reduce((a,s)=>a+s.own,0):0, loBank=lo?lo.steps.reduce((a,s)=>a+s.bank,0):0;
-  const vonLine=r=>lo&&loOwn&&loBank&&hotNum(r)?`<em class="hr-von">Vay ${String(loBank).replace(".",",")}%: vốn ban đầu <span class="v">~${money((vayNum(r)||hotNum(r)*lo.f/LO[0].f)*1e9*loOwn/100)}</span> · ${esc(lo.head.replace(/^0%\s*lãi/i,"0đ lãi"))}</em>`:"";
-  $("pdHot").innerHTML=hr.map(r=>`<div class="hr"><div><strong>${esc(r.type)} · ${esc(r.area)}</strong>${esc([r.floor&&("Tầng "+String(r.floor).replace(/^tầng\s*/i,"")), r.dir&&("Hướng "+r.dir)].filter(Boolean).join(" · "))}${vonLine(r)}</div><b>${esc(r.price)}<small>Giá TT sớm</small></b><span style="display:flex;gap:14px;align-items:center">${hotAsk(p,r,"","Hỏi căn này →")}<button type="button" class="ca" data-calc="${esc(String(hotNum(r)))}"${vonLine(r)?' data-loan="1"':""}${vayNum(r)?` data-vay="${vayNum(r)}"`:""}>Tính vay</button></span></div>`).join("");
+  const vonLine=r=>isLK(r)?`<em class="hr-von">Vay 50% – 70%, hỗ trợ lãi suất 24 tháng</em>`:lo&&loOwn&&loBank&&hotNum(r)?`<em class="hr-von">Vay ${String(loBank).replace(".",",")}%: vốn ban đầu <span class="v">~${money((vayNum(r)||hotNum(r)*lo.f/LO[0].f)*1e9*loOwn/100)}</span> · ${esc(lo.head.replace(/^0%\s*lãi/i,"0đ lãi"))}</em>`:"";
+  $("pdHot").innerHTML=hr.map(r=>`<div class="hr"><div><strong>${esc(r.type)} · ${esc(r.area)}</strong>${esc([r.floor&&("Tầng "+String(r.floor).replace(/^tầng\s*/i,"")), r.dir&&("Hướng "+r.dir)].filter(Boolean).join(" · "))}${vonLine(r)}</div><b>${esc(r.price)}<small>Giá TT sớm</small></b><span style="display:flex;gap:14px;align-items:center">${hotAsk(p,r,"","Hỏi căn này →")}${isLK(r)?"":`<button type="button" class="ca" data-calc="${esc(String(hotNum(r)))}"${vonLine(r)?' data-loan="1"':""}${vayNum(r)?` data-vay="${vayNum(r)}"`:""}>Tính vay</button>`}</span></div>`).join("");
   renderPolicy(p); renderInfo(p); renderLoc(p); renderProg(p); setupCalc(p); renderLead(p); $("alProj").innerHTML=""; $("alProj").hidden=true;
   const z=digits(P.zalo||P.phone), t0=digits(P.phone); $("pdDock").innerHTML=(t0?`<a class="btn line" href="tel:${t0}">${I.phone}Gọi ngay</a>`:"")+(z?`<a class="btn zalo" href="https://zalo.me/${z}" target="_blank" rel="noopener" data-zmsg="${esc(zaloMsg(p))}">Nhận bảng giá Zalo</a>`:"");
   const tel=digits(P.phone);
@@ -749,7 +751,7 @@ function fillLoanProjects(list){
   sel.onchange=()=>{ const p=L.find(x=>x.name===sel.value), pol=$("ln-pol");
     if(!p){ pol.hidden=true; $("ln-unitL").hidden=true; return; }
     /* danh sách căn đang có (cột "căn tốt" cập nhật hằng tuần), rẻ nhất lên đầu và được chọn sẵn */
-    const U=hotRows(p).slice().sort((x,y)=>(vayNum(x)||hotNum(x))-(vayNum(y)||hotNum(y))), us=$("ln-unit");
+    const U=hotRows(p).filter(r=>!isLK(r)).sort((x,y)=>(vayNum(x)||hotNum(x))-(vayNum(y)||hotNum(y))), us=$("ln-unit");
     /* máy tính này tính cho phương án VAY: giá "căn tốt" là giá thanh toán sớm → quy sang giá khi chọn gói vay
        (gói vay ghi "cộng thêm X% giá gốc" → giá gốc + X%; không ghi chiết khấu → giá gốc) */
     const a=String(p.loan).split(/\s*\|\s*/), note=a[2]||"", LP=loanPlan(p,note), kf=LP.kf, vp=r=>vayNum(r)||Math.round(hotNum(r)*kf*100)/100, f2=x=>String(x).replace(".",",");
