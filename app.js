@@ -649,6 +649,10 @@ function renderRich(p){
     if(!withImg) return `<div class="am-li"><b>${esc(title)}</b>${note?` <span>– ${esc(note)}</span>`:""}</div>`;
     return `<figure class="am-card">${x.u?`<button type="button" data-lb="${esc(img(x.u))}" data-cap="${esc(title+(note?" — "+note:""))}" aria-label="Phóng to ${esc(title)}"><img src="${esc(thumb(img(x.u), 800))}" data-full="${esc(img(x.u))}" alt="${esc(title)}" loading="lazy" ${ERR}></button>`:""}<figcaption><b>${esc(title)}</b>${note?`<span>${esc(note)}</span>`:""}</figcaption></figure>`; }).join("");
   $("pdAmenBox").hidden = !am.length;
+  /* tiêu chuẩn bàn giao (bangiao.json) */
+  const B = p.bangiao; $("pdBgT").textContent = "Tiêu chuẩn bàn giao " + p.name;
+  $("pdBg").innerHTML = !B ? "" : B.pending ? `<p class="bg-pend">${esc(B.pending)}</p>` : (B.groups||[]).map((g,i)=>`<details class="bg-g"${i===0?" open":""}><summary>${esc(g.title)}</summary><dl>${g.items.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></details>`).join("") + (B.note?`<p class="bg-note">${esc(B.note)}</p>`:"");
+  $("pdBgBox").hidden = !B;
   // mặt bằng: mỗi dòng "Nhóm | Chú thích | link" (hoặc chỉ link)
   const rows = parseRows(p.planImages).filter(x=>x.u);
   const map = new Map();
@@ -781,7 +785,7 @@ function observe(){
 const top_=$("top"); const onScroll=()=>top_.classList.toggle("solid", scrollY>60); addEventListener("scroll", onScroll, {passive:true}); onScroll();
 
 /* tải dữ liệu từ Google Sheet */
-function apply(d){ const X=window.__PREVIEW; if(X){ d.projects=d.projects||[]; d.projects.forEach(p=>Object.assign(p,X[p.name]||{})); Object.entries(X).forEach(([n,o])=>{ if(o.__new && !d.projects.some(p=>p.name===n)) d.projects.push(Object.assign({name:n},o)); }); } renderProjects(d.projects||[]); renderVideos(d.videos||[]); renderProfile(d.profile||{}); renderHot(d.projects||[]); renderCompare(); observe(); route(); if(window.__cmpGo) [350,1200].forEach(ms=>setTimeout(()=>$("so-sanh").scrollIntoView({behavior:"instant"}),ms)); }
+function apply(d){ const BG=window.__BG; if(BG) (d.projects||[]).forEach(p=>{ if(BG[p.name]) p.bangiao=BG[p.name]; }); const X=window.__PREVIEW; if(X){ d.projects=d.projects||[]; d.projects.forEach(p=>Object.assign(p,X[p.name]||{})); Object.entries(X).forEach(([n,o])=>{ if(o.__new && !d.projects.some(p=>p.name===n)) d.projects.push(Object.assign({name:n},o)); }); } renderProjects(d.projects||[]); renderVideos(d.videos||[]); renderProfile(d.profile||{}); renderHot(d.projects||[]); renderCompare(); observe(); route(); if(window.__cmpGo) [350,1200].forEach(ms=>setTimeout(()=>$("so-sanh").scrollIntoView({behavior:"instant"}),ms)); }
 async function load(){
   let cache=null; try{ cache=JSON.parse(localStorage.getItem("site-cache-v2")||"null"); }catch(e){}
   if(cache) apply(cache);

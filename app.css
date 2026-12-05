@@ -195,6 +195,7 @@ dialog.pd::backdrop{background:#fff}
 .pd .am-li::before{content:"✓";position:absolute;left:0;top:1px;color:#fff;background:var(--orange);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px}
 .pd .am-li b{font-weight:700}
 .pd .am-li span{color:var(--muted)}
+.pd .bg-g{border:1px solid var(--line,#e6e1d8);border-radius:12px;margin:0 0 10px;background:#fff}.pd .bg-g summary{cursor:pointer;padding:12px 14px;font-weight:700;color:var(--navy);list-style:none;position:relative;padding-right:36px}.pd .bg-g summary::-webkit-details-marker{display:none}.pd .bg-g summary::after{content:"+";position:absolute;right:14px;top:9px;font-size:20px;color:var(--orange)}.pd .bg-g[open] summary::after{content:"–"}.pd .bg-g dl{display:grid;grid-template-columns:130px 1fr;gap:8px 14px;margin:0;padding:2px 14px 14px}.pd .bg-g dt{font-weight:700}.pd .bg-g dd{margin:0;color:var(--muted);line-height:1.5}@media(max-width:560px){.pd .bg-g dl{grid-template-columns:1fr;gap:2px}.pd .bg-g dd{margin-bottom:8px}}.pd .bg-note{font-size:13px;color:var(--muted);margin:6px 2px 0}.pd .bg-pend{background:#faf6ee;border-left:3px solid var(--orange);padding:10px 14px;border-radius:8px;margin:0}
 /* mặt bằng theo nhóm */
 .pd .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin:6px 0 4px;scrollbar-width:thin}
 .pd .chips button{flex:none;font:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--navy);background:#fff;color:var(--navy);padding:8px 14px;cursor:pointer;white-space:nowrap}
