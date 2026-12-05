@@ -10,7 +10,7 @@ const lines = s => String(s||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
 const pairs = s => lines(s).map(l=>{ const i=l.indexOf("|"); return i<0 ? [l,""] : [l.slice(0,i).trim(), l.slice(i+1).trim()]; });
 const initial = n => (String(n||"").trim().split(/\s+/).pop()||"?").charAt(0).toUpperCase();
 const ytId = u => (String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)||[])[1];
-const regionOf = p => { const s=p.location+" "+p.name; return /quảng ninh|hạ long|quảng yên|tuần châu/i.test(s) ? "Quảng Ninh" : /hưng yên|văn giang|mỹ hào|ocean (park|city)|nghĩa trụ/i.test(s) ? "Hưng Yên" : "Hà Nội"; };
+const regionOf = p => { const s=p.location+" "+p.name; return /bắc ninh|kinh bắc/i.test(s) ? "Bắc Ninh" : /quảng ninh|hạ long|quảng yên|tuần châu/i.test(s) ? "Quảng Ninh" : /hưng yên|văn giang|mỹ hào|ocean (park|city)|nghĩa trụ/i.test(s) ? "Hưng Yên" : "Hà Nội"; };
 const I = {
   phone:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>',
   mail:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 2v.4l8 5 8-5V7zm16 2.75-8 5-8-5V17h16z"/></svg>',
@@ -537,7 +537,7 @@ function renderHero(list){
   const set=(id,v)=>{const e=document.getElementById(id); if(e) e.textContent=v;};
   if(all.length){ const m=fmtTy(Math.min(...all)); set("cvMin",m); set("cvMin2",m); }
   if(vons.length){ const v=fmtTy(Math.min(...vons)); set("cvVon",v); set("cvVon2",v); }
-  const n=list.filter(p=>/đang mở bán/i.test(p.badge||"")).length; if(n) set("cvN",n);
+  const op=list.filter(p=>/đang mở bán/i.test(p.badge||"")), n=op.length; if(n){ set("cvN",n); set("cvR",[...new Set(op.map(regionOf))].join(" – ")); } if(list.length) set("projH","Căn hộ, nhà phố "+[...new Set(list.map(regionOf))].join(" – "));
 }
 (function(){ const t=document.getElementById("tick"); if(!t) return; const end=new Date(t.dataset.until+"T23:59:59+07:00"); const left=Math.ceil((end-Date.now())/864e5);
   if(left<1){ t.remove(); return; } t.querySelector(".tick-left").textContent=left; const row=t.querySelector(".tick-row"); const cp=row.cloneNode(true); cp.setAttribute("aria-hidden","true"); cp.querySelectorAll("a").forEach(a=>a.tabIndex=-1); row.parentNode.appendChild(cp); })();
