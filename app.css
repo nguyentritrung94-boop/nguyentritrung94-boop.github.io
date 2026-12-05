@@ -98,6 +98,7 @@ section{scroll-margin-top:74px}
 .seo-proj ul{margin:0 0 14px;padding-left:22px}
 .seo-proj li::marker{color:var(--orange)}
 .seo-proj h2{font-size:17px;font-weight:800;text-transform:uppercase;color:var(--navy);margin:20px 0 8px}
+.seo-proj h2{font-size:21px!important;margin:26px 0 10px}.seo-proj h3{font-size:16.5px;color:var(--navy);margin:16px 0 6px}
 .seo-proj .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 /* trang bài viết (02/12/2026) */
 .seo-post .wrap{max-width:820px}.seo-post p{line-height:1.75;font-size:16px}
