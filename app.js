@@ -651,7 +651,7 @@ function renderRich(p){
   $("pdAmenBox").hidden = !am.length;
   /* tiêu chuẩn bàn giao (bangiao.json) */
   const B = p.bangiao; $("pdBgT").textContent = "Tiêu chuẩn bàn giao " + p.name;
-  $("pdBg").innerHTML = !B ? "" : B.pending ? `<p class="bg-pend">${esc(B.pending)}</p>` : (B.groups||[]).map((g,i)=>`<details class="bg-g"${i===0?" open":""}><summary>${esc(g.title)}</summary><dl>${g.items.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></details>`).join("") + (B.note?`<p class="bg-note">${esc(B.note)}</p>`:"");
+  $("pdBg").innerHTML = !B ? "" : B.pending ? `<p class="bg-pend">${esc(B.pending)}</p>` : (B.groups||[]).map((g,i)=>`<details class="bg-g"${i===0?" open":""}><summary>${esc(g.title)}</summary><dl>${g.items.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${(g.imgs||[]).length?`<div class="plan-grid bg-imgs" data-lbg>${g.imgs.map(it=>tile(it.u,it.cap,900)).join("")}</div>`:""}</details>`).join("") + (B.note?`<p class="bg-note">${esc(B.note)}</p>`:"");
   $("pdBgBox").hidden = !B;
   // mặt bằng: mỗi dòng "Nhóm | Chú thích | link" (hoặc chỉ link)
   const rows = parseRows(p.planImages).filter(x=>x.u);
