@@ -864,6 +864,7 @@ footer b{font-size:22px}
 /* so sánh dự án (03/12/2026) */
 .cmp-sec{border-top:1px solid var(--line)}
 .cmp-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 auto 16px;max-width:900px}
+.cmp-bed{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 auto 16px;max-width:900px}.cmp-bed:empty{display:none}.cmp-bed>span{align-self:center;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-right:4px}.cmp-bed button{font:inherit;font-size:14px;padding:8px 14px;border:1px solid #DED7D2;border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}.cmp-bed button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}.cmp td .sub2{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .cmp-pick select{font:inherit;font-size:15px;padding:11px 12px;border:1px solid #DED7D2;border-radius:var(--r-s);background:#fff;color:var(--ink);width:100%}
 .cmp-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:#fff;box-shadow:var(--sh)}
 .cmp{width:100%;border-collapse:collapse;font-size:14.5px}

@@ -210,6 +210,12 @@ document.addEventListener("submit", async e=>{
 let CMP=[];
 const cmpBest = p => { const h=hotRows(p).slice().sort((a,b)=>hotNum(a)-hotNum(b))[0]; if(h) return {v:hotNum(h), t:fmtTy(hotNum(h)), s:[h.type,h.area.split("·")[0].trim()].filter(Boolean).join(" · ")}; const a=prices(p); return a.length?{v:Math.min(...a), t:"từ "+fmtTy(Math.min(...a)), s:""}:null; };
 const cmpInfo = (p, re) => ((pairs(p.info).find(([k])=>re.test(k))||[])[1]||"");
+/* so sánh theo loại căn: Studio, 1PN, 2PN... (05/12/2026) */
+let CMPT="";
+const bedOf = t => { t=String(t||""); if(/biệt thự|song lập|đơn lập/i.test(t)) return "Biệt thự"; if(/liền kề|nhà phố|shophouse/i.test(t)) return "Liền kề"; if(/studio/i.test(t)) return "Studio"; const m=t.match(/(\d)\s*PN/i); return m?m[1]+"PN":""; };
+const BED_ORDER=["Studio","1PN","2PN","3PN","4PN","5PN","Liền kề","Biệt thự"];
+const areaNum = r => { const m=String(r.area||"").match(/(\d+(?:[.,]\d+)?)\s*m/); return m?parseFloat(m[1].replace(",",".")):0; };
+const fmtM2 = n => String(Math.round(n*10)/10).replace(".",",")+" m²";
 function renderCompare(){
   if(!PROJECTS.length) return;
   const names=PROJECTS.map(p=>p.name);
@@ -220,12 +226,21 @@ function renderCompare(){
   const L=CMP.map(n=>PROJECTS.find(p=>p.name===n)).filter(Boolean);
   if(!L.length){ $("cmp").innerHTML=`<tbody><tr><td>Chọn dự án để so sánh.</td></tr></tbody>`; return; }
   $("cmp").style.minWidth=""; /* 2 dự án: vừa màn hình, không vuốt ngang */
+  const beds=BED_ORDER.filter(b=>L.some(p=>hotRows(p).some(r=>bedOf(r.type)===b)));
+  if(CMPT && !beds.includes(CMPT)) CMPT="";
+  $("cmpBed").innerHTML = beds.length ? `<span>Loại căn</span>`+["",...beds].map(b=>`<button type="button" data-bed="${esc(b)}" aria-pressed="${b===CMPT}">${b?esc(b):"Tất cả"}</button>`).join("") : "";
   const best=L.map(cmpBest), lo=Math.min(...best.filter(Boolean).map(b=>b.v));
   const loan=p=>String(p.loan||"").split(/\s*\|\s*/);
   const row=(h,f)=>`<tr><th scope="row">${h}</th>${L.map(f).join("")}</tr>`;
   const td=v=>`<td>${v?esc(v):"<small>Đang cập nhật</small>"}</td>`;
+  const bedRows = p => hotRows(p).filter(r=>bedOf(r.type)===CMPT);
+  const bb = L.map(p=>bedRows(p).slice().sort((a,b)=>hotNum(a)-hotNum(b))[0]||null), blo=Math.min(...bb.filter(Boolean).map(hotNum));
+  const bedHtml = !CMPT ? "" : row(`Căn ${esc(CMPT)} giá tốt nhất`,(p,k)=>{ const r=bb[k]; if(!r) return `<td><small>Chưa có căn ${esc(CMPT)} trong quỹ căn tốt – nhắn Zalo để hỏi</small></td>`; const win=L.length>1&&bb.filter(Boolean).length>1&&hotNum(r)===blo; return `<td class="${win?"best":""}"><span class="pr">${esc(fmtTy(hotNum(r)))}</span><small>${esc([r.type,r.area.split("·")[0].trim()].filter(Boolean).join(" · "))}</small>${win?`<span class="tag">Giá tốt hơn</span>`:""}</td>`; })
+    + row(`Diện tích ${esc(CMPT)}`,p=>{ const a=bedRows(p).map(areaNum).filter(Boolean); if(!a.length) return td(""); const mn=Math.min(...a), mx=Math.max(...a); return td(mn===mx?fmtM2(mn):fmtM2(mn).replace(" m²","")+" – "+fmtM2(mx)); })
+    + row("Giá / m²",(p,k)=>{ const r=bb[k], a=r&&areaNum(r); return td(r&&a&&hotNum(r)<1e8?"~"+String(Math.round(hotNum(r)/a*1000*10)/10).replace(".",",")+" triệu/m²":""); })
+    + row(`Các căn ${esc(CMPT)} tốt`,p=>{ const rs=bedRows(p).sort((a,b)=>hotNum(a)-hotNum(b)); return rs.length?`<td>${rs.map(r=>`<div>${esc(fmtTy(hotNum(r)))}<span class="sub2">${esc([r.type,r.area.split("·")[0].trim(),r.floor?"tầng "+r.floor:"",r.dir].filter(Boolean).join(" · "))}</span></div>`).join("")}</td>`:td(""); });
   $("cmp").innerHTML=`<thead><tr><th></th>${L.map(p=>`<th scope="col">${img(p.image)?`<img src="${esc(img(p.image))}" alt="" loading="lazy">`:""}<b>${esc(p.name)}</b></th>`).join("")}</tr></thead><tbody>
-  ${row("Căn giá tốt nhất",(p,k)=>{ const b=best[k]; return b?`<td class="${L.length>1&&b.v===lo?"best":""}"><span class="pr">${esc(b.t)}</span>${b.s?`<small>${esc(b.s)}</small>`:""}${L.length>1&&b.v===lo?`<span class="tag">Giá tốt nhất</span>`:""}</td>`:`<td><small>Chưa có giá – liên hệ</small></td>`; })}
+  ${bedHtml}${CMPT?"":row("Căn giá tốt nhất",(p,k)=>{ const b=best[k]; return b?`<td class="${L.length>1&&b.v===lo?"best":""}"><span class="pr">${esc(b.t)}</span>${b.s?`<small>${esc(b.s)}</small>`:""}${L.length>1&&b.v===lo?`<span class="tag">Giá tốt nhất</span>`:""}</td>`:`<td><small>Chưa có giá – liên hệ</small></td>`; })}
   ${row("Giá theo loại căn",p=>td((p.price||"").split(/\s*·\s*/).join(" · ")))}
   ${row("Trạng thái",p=>td(p.badge))}
   ${row("Vị trí",p=>td([p.location,regionOf(p)].filter(Boolean).filter((x,k,a)=>!(k&&a[0].includes(x))).join(" · ")))}
@@ -239,6 +254,7 @@ function renderCompare(){
   ${row("",p=>`<td><div class="acts2"><a class="btn line" href="/${slug(p.name)}" data-open="${esc(slug(p.name))}">Xem chi tiết</a>${zaloBtn(p)}</div></td>`)}
   </tbody>`;
 }
+$("cmpBed").addEventListener("click", e=>{ const b=e.target.closest("[data-bed]"); if(!b) return; CMPT=b.dataset.bed; renderCompare(); try{ track("compare_bed",{bed:CMPT||"all"}); }catch(x){} });
 $("cmpPick").addEventListener("change", e=>{ const s=e.target.closest("select"); if(!s) return; CMP[+s.dataset.k]=s.value; CMP=[...CMP]; renderCompare(); });
 $("pdCmp").addEventListener("click", e=>{ e.preventDefault(); const n=CUR_PROJ; CMP=[n,...CMP.filter(x=>x&&x!==n)].slice(0,2); renderCompare(); try{ if(document.querySelector(".seo-proj")) sessionStorage.setItem("cmp1",n); }catch(x){} PUSHED=false; goHome("#so-sanh"); $("so-sanh").scrollIntoView(); });
 
@@ -785,7 +801,9 @@ function observe(){
 const top_=$("top"); const onScroll=()=>top_.classList.toggle("solid", scrollY>60); addEventListener("scroll", onScroll, {passive:true}); onScroll();
 
 /* tải dữ liệu từ Google Sheet */
-function apply(d){ const BG=window.__BG; if(BG) (d.projects||[]).forEach(p=>{ if(BG[p.name]) p.bangiao=BG[p.name]; }); const X=window.__PREVIEW; if(X){ d.projects=d.projects||[]; d.projects.forEach(p=>Object.assign(p,X[p.name]||{})); Object.entries(X).forEach(([n,o])=>{ if(o.__new && !d.projects.some(p=>p.name===n)) d.projects.push(Object.assign({name:n},o)); }); } renderProjects(d.projects||[]); renderVideos(d.videos||[]); renderProfile(d.profile||{}); renderHot(d.projects||[]); renderCompare(); observe(); route(); if(window.__cmpGo) [350,1200].forEach(ms=>setTimeout(()=>$("so-sanh").scrollIntoView({behavior:"instant"}),ms)); }
+/* 5 dự án ưu tiên đẩy top Google luôn đứng đầu trang chủ (05/12/2026) */
+const PRIO=['Iconia Lakeside','Vinhomes Global Gate Hạ Long','Gamuda Central Park','Vinhomes Olympic','Vinhomes King Park'], prioRank=p=>{ const k=PRIO.indexOf(p.name); return k<0?99:k; };
+function apply(d){ const BG=window.__BG; if(d.projects) d.projects=d.projects.map((p,i)=>({p,i})).sort((a,b)=>prioRank(a.p)-prioRank(b.p)||a.i-b.i).map(x=>x.p); if(BG) (d.projects||[]).forEach(p=>{ if(BG[p.name]) p.bangiao=BG[p.name]; }); const X=window.__PREVIEW; if(X){ d.projects=d.projects||[]; d.projects.forEach(p=>Object.assign(p,X[p.name]||{})); Object.entries(X).forEach(([n,o])=>{ if(o.__new && !d.projects.some(p=>p.name===n)) d.projects.push(Object.assign({name:n},o)); }); } renderProjects(d.projects||[]); renderVideos(d.videos||[]); renderProfile(d.profile||{}); renderHot(d.projects||[]); renderCompare(); observe(); route(); if(window.__cmpGo) [350,1200].forEach(ms=>setTimeout(()=>$("so-sanh").scrollIntoView({behavior:"instant"}),ms)); }
 async function load(){
   let cache=null; try{ cache=JSON.parse(localStorage.getItem("site-cache-v2")||"null"); }catch(e){}
   if(cache) apply(cache);
