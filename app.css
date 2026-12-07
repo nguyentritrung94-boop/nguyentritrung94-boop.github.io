@@ -1193,3 +1193,7 @@ h1,h2,h3{font-variant-numeric:lining-nums}
 .pc-det .pc-sched{margin-top:12px}
 .pc-det>p{margin:10px 0 0}
 .pc-r>div[hidden]{display:none!important}
+/* tiêu đề dùng Be Vietnam Pro (chữ không chân, anh Trung chọn 07/12/2026); logo vẫn giữ kiểu cũ */
+h1,h2,h3,.h1-proj,.cover h1,.seo-proj h1,.seo-proj h2,.pd h3,.card h3,.pd .sub,.al h3,.al h4,.pl h4,.cmp thead b,.hero2 h1,.seo-post h1,.dev-strip button b,.h-name,.creed .quote,footer b,.done b,.pledge b,.steps b,.am-card b{font-family:var(--font)!important;letter-spacing:-.02em}
+h1,h2,.hero2 h1,.seo-post h1{font-weight:700!important}
+.sec h2 em,.sec h2 .g,em.g,h1 em,h2 em{font-style:normal!important;font-weight:700!important}
