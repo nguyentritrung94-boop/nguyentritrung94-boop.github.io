@@ -1224,3 +1224,12 @@ h1,h2,.hero2 h1,.seo-post h1{font-weight:700!important}
 #alHome .btn:hover{background:var(--orange-d)}
 #alHome .al-done{padding:28px}
 @media (max-width:760px){#alHome.al{grid-template-columns:1fr}#alHome .al-side{padding:22px 18px}#alHome form{padding:20px 18px}}
+/* 07/12/2026: thanh đầu trang thêm mục Căn giá tốt và hotline */
+.menu a.hl{display:flex;align-items:center;gap:9px;margin-left:14px;padding:4px 4px 4px 16px;border-left:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.menu .hl-i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--rose,#EFE7DA);color:var(--orange)}
+.menu .hl-t{display:flex;flex-direction:column;line-height:1.15}
+.menu .hl-t small{font-size:11px;letter-spacing:.04em;color:var(--muted);font-weight:500}
+.menu .hl-t b{font-size:15.5px;font-weight:700;letter-spacing:.01em;color:var(--ink);white-space:nowrap}
+.menu a.hl:hover .hl-i{background:var(--orange);color:#fff}
+@media (max-width:1180px){.menu a.hl .hl-t{display:none}.menu a.hl{padding-left:10px;margin-left:6px}}
+@media (max-width:900px){.menu a.hl{border-left:0;margin-left:0;padding:4px}}
