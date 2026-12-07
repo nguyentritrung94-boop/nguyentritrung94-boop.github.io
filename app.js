@@ -691,7 +691,7 @@ $("pdPlanTabs").addEventListener("click", e => { const b = e.target.closest("[da
 const lb = $("lb"), lbImg = $("lbImg"), lbStage = $("lbStage");
 const LB = { list: [], i: 0, s: 1, x: 0, y: 0 };
 const lbApply = () => { lbImg.style.transform = `translate(${LB.x}px,${LB.y}px) scale(${LB.s})`; lb.classList.toggle("zoomed", LB.s>1.01); };
-function lbClamp(){ const r = lbStage.getBoundingClientRect(), w = lbImg.offsetWidth*LB.s, h = lbImg.offsetHeight*LB.s; const mx = Math.max(0,(w-r.width)/2), my = Math.max(0,(h-r.height)/2); LB.x = Math.min(mx, Math.max(-mx, LB.x)); LB.y = Math.min(my, Math.max(-my, LB.y)); }
+function lbClamp(){ const r = lbStage.getBoundingClientRect(), f = Math.min(r.width/(lbImg.naturalWidth||r.width), r.height/(lbImg.naturalHeight||r.height)), w = (lbImg.naturalWidth||r.width)*f*LB.s, h = (lbImg.naturalHeight||r.height)*f*LB.s; const mx = Math.max(0,(w-r.width)/2), my = Math.max(0,(h-r.height)/2); LB.x = Math.min(mx, Math.max(-mx, LB.x)); LB.y = Math.min(my, Math.max(-my, LB.y)); }
 function lbZoom(ns, cx=0, cy=0){ ns = Math.min(6, Math.max(1, ns)); const k = ns/LB.s; LB.x = cx-(cx-LB.x)*k; LB.y = cy-(cy-LB.y)*k; LB.s = ns; if(ns===1){ LB.x=0; LB.y=0; } lbClamp(); lbApply(); }
 function lbShow(){ const it = LB.list[LB.i]; LB.s=1; LB.x=0; LB.y=0; lbApply(); lbImg.src = it.u; lbImg.alt = it.c||""; $("lbCap").textContent = it.c||""; $("lbCount").textContent = LB.list.length>1 ? `${LB.i+1} / ${LB.list.length}` : ""; $("lbPrev").hidden = $("lbNext").hidden = LB.list.length<2; const o=$("lbOrig"); o.hidden=!it.o; if(it.o) o.href=it.o; }
 function lbOpen(list, i){ LB.list = list; LB.i = i; lbShow(); if(!lb.open){ if(lb.showModal) lb.showModal(); else lb.setAttribute("open",""); } }
