@@ -1197,3 +1197,30 @@ h1,h2,h3{font-variant-numeric:lining-nums}
 h1,h2,h3,.h1-proj,.cover h1,.seo-proj h1,.seo-proj h2,.pd h3,.card h3,.pd .sub,.al h3,.al h4,.pl h4,.cmp thead b,.hero2 h1,.seo-post h1,.dev-strip button b,.h-name,.creed .quote,footer b,.done b,.pledge b,.steps b,.am-card b{font-family:var(--font)!important;letter-spacing:-.02em}
 h1,h2,.hero2 h1,.seo-post h1{font-weight:700!important}
 .sec h2 em,.sec h2 .g,em.g,h1 em,h2 em{font-style:normal!important;font-weight:700!important}
+/* 07/12/2026: chữ đầu trang nổi rõ hơn trên ảnh (lớp phủ tối dày hơn ở vùng chữ) */
+@media (min-width:701px){.hero2::before{background:linear-gradient(90deg,rgba(10,14,22,.92) 0%,rgba(10,14,22,.85) 30%,rgba(10,14,22,.72) 50%,rgba(10,14,22,.35) 68%,rgba(10,14,22,.08) 85%),linear-gradient(0deg,rgba(10,14,22,.85) 0%,rgba(10,14,22,.3) 35%,rgba(10,14,22,0) 55%)!important}}
+.hero2 h1,.hero2 p,.hero2 .h2-kick{text-shadow:0 2px 6px rgba(0,0,0,.6),0 4px 28px rgba(0,0,0,.55)!important}
+.hero2 p{color:#fff!important;opacity:1}
+.hero2 .h2-kick{color:#fff!important}
+/* 07/12/2026: khung "Báo tôi khi có căn giá tốt mới" ở trang chủ nổi bật hơn */
+#alHome.al{padding:0;gap:0;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);border:0;border-top:0!important;box-shadow:0 18px 50px rgba(18,26,38,.14);overflow:hidden;align-items:stretch}
+#alHome .al-side{background:linear-gradient(160deg,#121A26 0%,#1E2A3B 100%);color:#fff;padding:30px 30px 28px;display:flex;flex-direction:column;gap:12px}
+#alHome .al-kick{align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#121A26;background:var(--gold2,#C9A86A);padding:5px 10px}
+#alHome .al-side h3{color:#fff;font-size:clamp(22px,2.2vw,28px);margin:0}
+#alHome .al-side .bell{background:rgba(201,168,106,.18);color:#E6CFA6}
+#alHome .al-side>p{color:rgba(255,255,255,.82);font-size:15px}
+#alHome .al-pts{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:9px}
+#alHome .al-pts li{position:relative;padding-left:28px;font-size:14.5px;color:#fff;line-height:1.45}
+#alHome .al-pts li::before{content:"✓";position:absolute;left:0;top:0;width:19px;height:19px;border-radius:50%;background:var(--gold2,#C9A86A);color:#121A26;font-size:12px;font-weight:800;display:grid;place-items:center}
+#alHome .al-msg{margin-top:auto;background:#fff;color:var(--ink);border-radius:16px 16px 16px 4px;padding:12px 14px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#alHome .al-msg small{display:block;font-size:11.5px;font-weight:700;color:#0068FF;margin-bottom:4px}
+#alHome .al-msg p{margin:0;font-size:14px;color:var(--ink);line-height:1.5}
+#alHome form{padding:26px 28px;background:#fff}
+#alHome .al-l{font-size:14px}
+#alHome .chips2 span{border-radius:99px!important;padding:8px 13px;font-size:13.5px;transition:background .15s,border-color .15s}
+#alHome .chips2 label:hover span{border-color:var(--gold2,#C9A86A)}
+#alHome .chips2 input:checked+span{background:#121A26;border-color:#121A26;color:#fff}
+#alHome .btn{font-size:16.5px;padding:15px 18px;background:var(--orange);border-color:var(--orange);color:#fff}
+#alHome .btn:hover{background:var(--orange-d)}
+#alHome .al-done{padding:28px}
+@media (max-width:760px){#alHome.al{grid-template-columns:1fr}#alHome .al-side{padding:22px 18px}#alHome form{padding:20px 18px}}
