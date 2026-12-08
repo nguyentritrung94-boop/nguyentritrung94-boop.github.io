@@ -587,7 +587,7 @@ function renderHeroV(list){
     h1.innerHTML=`Căn giá tốt nhất<br>tuần này`;
     const z=list.find(p=>/0% lãi đến khi nhận nhà/i.test(p.von||""));
     pp.innerHTML=`Giá gốc chủ đầu tư, đã trừ chiết khấu thanh toán sớm · Vay đến 70%${z?`, 0% lãi đến khi nhận nhà (${esc(nm(z))})`:""}. Cập nhật <span>${esc(d)}</span>.`;
-    box.innerHTML=`<div class="hv-cards">${top.map(card).join("")}</div><div class="hv-note">Tầng ghi dạng 0x/1x/2x · <a href="#can-tot">Xem thêm căn giá tốt</a></div>`;
+    box.innerHTML=`<div class="hv-cards">${top.map(card).join("")}</div><div class="hv-note"><a href="#can-tot">Xem thêm căn giá tốt →</a></div>`;
     box.hidden=false; st.hidden=true; bia.classList.add("hv-on");
   }
 }

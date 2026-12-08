@@ -533,8 +533,9 @@ footer a:hover{color:#fff;text-decoration:underline}
 .hv-c .pr b{font-size:26px;font-weight:800;color:var(--orange);line-height:1}
 .hv-c .pr small{font-size:11px;color:#6b6b6b;text-transform:uppercase;letter-spacing:.06em}
 .hv-c .btn{margin-top:auto;justify-content:center;width:100%;padding:10px 12px;font-size:14px}
-.hv-note{margin-top:12px;font-size:13px;color:rgba(255,255,255,.85)}
-.hv-note a{color:#fff;font-weight:600}
+.hv-note{margin-top:14px}
+.hv-note a{display:inline-block;color:#fff;font-size:14px;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:8px 18px;background:rgba(0,0,0,.25);transition:background .15s}
+.hv-note a:hover{background:#fff;color:#1c1c1c}
 @media (max-width:900px){.hv-cards{grid-template-columns:1fr 1fr}.hv-cards .hv-c:nth-child(3){display:none}}
 @media (max-width:700px){.hv-on .cv-acts{margin-top:18px;flex-wrap:nowrap;gap:8px}.hv-on .cv-acts .btn{flex:1 1 0;min-width:0;padding:10px 6px;font-size:14px;white-space:nowrap}.hv-cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:0 -16px;padding:0 16px 6px;scrollbar-width:none}.hv-cards .hv-c{flex:0 0 78%;scroll-snap-align:start}.hv-cards .hv-c:nth-child(3){display:flex}}
 .pj-grp{grid-column:1/-1;display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding:6px 0 10px;margin-top:8px}
