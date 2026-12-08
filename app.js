@@ -306,22 +306,33 @@ document.addEventListener("click", e=>{ const a=e.target.closest&&e.target.close
 function renderProjects(list){
   PROJECTS=list; fillLoanProjects(list);
   /* lọc liên động: mỗi nhóm chỉ hiện lựa chọn còn có dự án khi áp dụng 2 nhóm kia (07/12/2026) */
-  const okR=(p,r)=>r==="Tất cả"||regionOf(p)===r, okD=(p,d)=>!d||devOf(p)===d, okB=(p,k)=>inBudgetK(p,k);
+  const okR=(p,r)=>r==="Tất cả"||regionOf(p)===r||areaOf(p)===r, okD=(p,d)=>!d||devOf(p)===d, okB=(p,k)=>inBudgetK(p,k);
   const poolR=list.filter(p=>okD(p,dev)&&okB(p,budget)), poolD=list.filter(p=>okR(p,region)&&okB(p,budget)), poolB=list.filter(p=>okR(p,region)&&okD(p,dev));
   const regs=["Tất cả",...new Set(list.map(regionOf))].filter(r=>r==="Tất cả"||r===region||poolR.some(p=>regionOf(p)===r));
-  const nReg=r=>r==="Tất cả"?poolR.length:poolR.filter(p=>regionOf(p)===r).length;
-  $("filters").innerHTML = list.length&&new Set(list.map(regionOf)).size>1 ? regs.map(r=>`<button type="button" data-r="${esc(r)}" aria-pressed="${r===region}">${esc(r)}<small>${nReg(r)}</small></button>`).join("") : "";
+  const nReg=r=>poolR.filter(p=>okR(p,r)).length;
+  /* khu đô thị (gom dự án cùng khu, 08/12/2026): nút lọc thêm sau các tỉnh, chỉ hiện khi khu có từ 2 dự án */
+  const areas=[...new Set(list.map(areaOf).filter(Boolean))].filter(a=>list.filter(p=>areaOf(p)===a).length>1&&(a===region||nReg(a)>0));
+  $("filters").innerHTML = list.length&&new Set(list.map(regionOf)).size>1 ? regs.map(r=>`<button type="button" data-r="${esc(r)}" aria-pressed="${r===region}">${esc(r)}<small>${nReg(r)}</small></button>`).join("")+areas.map(a=>`<button type="button" class="khu" data-r="${esc(a)}" aria-pressed="${a===region}">${esc(a)}<small>${nReg(a)}</small></button>`).join("") : "";
   const allP=list.flatMap(prices); /* số liệu nhanh dưới tiêu đề (01/12/2026) */
 const SIC=["<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"><path d=\"M4 21V7l8-4 8 4v14M9 21v-6h6v6M8 10h.01M12 10h.01M16 10h.01\"/></svg>","<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"><path d=\"M12 21s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z\"/><circle cx=\"12\" cy=\"9\" r=\"2.5\"/></svg>","<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"><path d=\"M3 12l9-9h8v8l-9 9z\"/><circle cx=\"16\" cy=\"8\" r=\"1.3\"/></svg>","<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"><path d=\"M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18\"/></svg>"];
-  $("pjStats").innerHTML=[[list.length,"dự án đang phân phối"],[regs.length-1,"tỉnh, thành"],allP.length?["từ "+fmtTy(Math.min(...allP)),"giá thanh toán sớm"]:null,["70%","ngân hàng cho vay đến"]].filter(Boolean).map(([b,t],i)=>`<div>${SIC[i]||""}<b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("");
+  $("pjStats").innerHTML=[[list.length,"dự án đang phân phối"],[regs.length-1,"tỉnh, thành"],(hm=>hm<1e9?["từ "+fmtTy(hm),"giá thanh toán sớm"]:allP.length?["từ "+fmtTy(Math.min(...allP)),"giá thanh toán sớm"]:null)(Math.min(1e9,...list.flatMap(p=>hotRows(p).filter(r=>!isLK(r)).map(hotNum)))),["70%","ngân hàng cho vay đến"]].filter(Boolean).map(([b,t],i)=>`<div>${SIC[i]||""}<b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("");
   $("budget").innerHTML = list.some(p=>prices(p).length) ? `<span>Ngân sách</span>`+BUDGETS.map((b,k)=>({b,k})).filter(({k})=>k===0||k===budget||poolB.some(p=>inBudgetK(p,k))).map(({b,k})=>`<button type="button" data-b="${k}" aria-pressed="${k===budget}">${b[0]}</button>`).join("") : "";
   const devs=[...new Set(list.map(devOf))].map(n=>[n,poolD.filter(p=>devOf(p)===n).length]).filter(([n,c])=>c>0||n===dev).sort((a,b)=>b[1]-a[1]);
   $("devStrip").innerHTML=new Set(list.map(devOf)).size>1?[["",poolD.length,"Tất cả"],...devs.map(([n,c])=>[n,c,n])].map(([v,c,lbl])=>`<button type="button" data-dev="${esc(v)}" aria-pressed="${v===dev}"><b>${esc(lbl)}</b><small>${c} dự án</small></button>`).join(""):"";
-  const shown=list.map((p,i)=>({p,i})).filter(x=>(region==="Tất cả"||regionOf(x.p)===region)&&inBudget(x.p)&&(!dev||devOf(x.p)===dev));
+  let shown=list.map((p,i)=>({p,i})).filter(x=>okR(x.p,region)&&inBudget(x.p)&&(!dev||devOf(x.p)===dev));
+  /* xếp dự án cùng khu đô thị liền nhau, có dòng tiêu đề khu; dự án lẻ gom theo tỉnh */
+  const g0=p=>{ const a=areaOf(p); return a&&list.filter(q=>areaOf(q)===a).length>1?a:regionOf(p); };
+  /* tỉnh chỉ có 1 dự án → gộp chung 1 nhóm cuối cho đỡ trống */
+  const lone=[...new Set(shown.map(x=>g0(x.p)))].filter(g=>!areaOf(shown.find(x=>g0(x.p)===g).p)&&shown.filter(x=>g0(x.p)===g).length===1);
+  const LONE=lone.length>1?lone.join(" · "):"", grpOf=p=>LONE&&lone.includes(g0(p))?LONE:g0(p);
+  const rOrd=[...new Set(shown.map(x=>regionOf(x.p)))], gReg=g=>regionOf(shown.find(x=>grpOf(x.p)===g).p);
+  const gOrder=[...new Set(shown.map(x=>grpOf(x.p)))].sort((a,b)=>((a===LONE)-(b===LONE))||(rOrd.indexOf(gReg(a))-rOrd.indexOf(gReg(b)))||((a===gReg(a)?0:1)-(b===gReg(b)?0:1))), useG=gOrder.length>1;
+  if(useG) shown=gOrder.flatMap(g=>shown.filter(x=>grpOf(x.p)===g));
   $("pjCount").innerHTML=`Đang hiển thị <b>${shown.length}</b> / ${list.length} dự án`;
-  $("projects").innerHTML = shown.length ? shown.map(({p,i})=>{
+  $("projects").innerHTML = shown.length ? shown.map(({p,i},k)=>{
+    const g=grpOf(p), gh=useG&&(k===0||grpOf(shown[k-1].p)!==g)?`<div class="pj-grp"><b>${esc(g)}</b><span>${shown.filter(x=>grpOf(x.p)===g).length} dự án${areaOf(p)===g?" cùng khu":""}</span></div>`:"";
     const cover=img(p.image); const tags=[p.badge?`<span class="hot">${esc(p.badge)}</span>`:"", (p.type&&!p.badge)?`<span>${esc(p.type.split("·")[0].trim())}</span>`:"", p.handover?`<span class="gold">Bàn giao ${esc(p.handover.replace(/^dự kiến\s*/i,""))}</span>`:""].join("");
-    return `<a class="card reveal" style="--d:${(shown.findIndex(x=>x.i===i)%3)*110}ms" href="/${slug(p.name)}" data-i="${i}" aria-label="Xem chi tiết ${esc(p.name)}">
+    return gh+`<a class="card reveal" style="--d:${(shown.findIndex(x=>x.i===i)%3)*110}ms" href="/${slug(p.name)}" data-i="${i}" aria-label="Xem chi tiết ${esc(p.name)}">
       ${cover?`<img src="${esc(cover)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">`:`<div class="ph"></div>`}
       <div class="tags">${tags}</div>
       <div class="txt"><h3>${esc(p.name)}</h3>${p.location?`<div class="loc">${I.pin}<span>${esc(p.location)}</span></div>`:""}${typePrices(p)||`<div class="price">${priceTxt(p)}</div>`}${vonTxt(p)}<span class="more">Xem chi tiết ${I.arrow}</span></div></a>`;}).join("")
