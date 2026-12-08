@@ -10,6 +10,7 @@ const lines = s => String(s||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
 const pairs = s => lines(s).map(l=>{ const i=l.indexOf("|"); return i<0 ? [l,""] : [l.slice(0,i).trim(), l.slice(i+1).trim()]; });
 const initial = n => (String(n||"").trim().split(/\s+/).pop()||"?").charAt(0).toUpperCase();
 const ytId = u => (String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)||[])[1];
+const areaOf = p => { const s=(p.location||"")+" "+p.name; return /cổ loa|đông anh|global gate, hà nội/i.test(s)?"Cổ Loa – Đông Anh":/ocean park|ocean city|nghĩa trụ|văn giang|alluvia/i.test(s)?"Ocean City – Văn Giang":""; };
 const regionOf = p => { const s=p.location+" "+p.name; return /bắc ninh|kinh bắc/i.test(s) ? "Bắc Ninh" : /quảng ninh|hạ long|quảng yên|tuần châu/i.test(s) ? "Quảng Ninh" : /hưng yên|văn giang|mỹ hào|ocean (park|city)|nghĩa trụ/i.test(s) ? "Hưng Yên" : "Hà Nội"; };
 const I = {
   phone:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>',
@@ -613,8 +614,10 @@ function openProject(i, fromRoute){
     $("pdCs").hidden=false; }
   $("pdActs").innerHTML=`<a class="btn gold" href="#nhan-thong-tin" data-proj="${esc(p.name)}">Đăng ký nhận bảng giá ${esc(p.name)}</a>`+(P.name?"":zaloBtn(p,"btn line")+(tel?`<a class="btn line" href="tel:${tel}">${I.phone}Gọi ${fmtPhone(tel)}</a>`:""));
   $("pdBarActs").innerHTML=tel?`<a class="btn gold sm" href="tel:${tel}">${I.phone}Gọi ngay</a>`:"";
-  const rg=regionOf(p), others=PROJECTS.map((q,j)=>({q,j})).filter(x=>x.j!==i).sort((a,b)=>(regionOf(b.q)===rg)-(regionOf(a.q)===rg)).slice(0,4);
-  $("pdOthers").innerHTML=others.map(({q,j})=>`<a class="card" href="/${slug(q.name)}" data-i="${j}">${img(q.image)?`<img src="${esc(img(q.image))}" alt="" loading="lazy">`:`<div class="ph"></div>`}<div class="txt"><h3>${esc(q.name)}</h3>${q.location?`<div class="loc">${I.pin}<span>${esc(q.location)}</span></div>`:""}${typePrices(q)||`<div class="price">${priceTxt(q)}</div>`}</div></a>`).join("");
+  /* dự án cùng khu (08/12/2026): cùng cụm Cổ Loa / Ocean City lên trước, rồi cùng tỉnh */
+  const rg=regionOf(p), ar=areaOf(p), near=q=>!!ar&&areaOf(q)===ar, score=q=>(near(q)?2:0)+(regionOf(q)===rg?1:0), others=PROJECTS.map((q,j)=>({q,j})).filter(x=>x.j!==i).sort((a,b)=>score(b.q)-score(a.q)).slice(0,4);
+  $("pdOthT").textContent=others.some(x=>near(x.q))?"Dự án cùng khu vực và lân cận":"Dự án khác đang phân phối";
+  $("pdOthers").innerHTML=others.map(({q,j})=>`<a class="card" href="/${slug(q.name)}" data-i="${j}">${img(q.image)?`<img src="${esc(img(q.image))}" alt="" loading="lazy">`:`<div class="ph"></div>`}<div class="txt">${near(q)?`<span class="near">Cùng khu vực</span>`:""}<h3>${esc(q.name)}</h3>${q.location?`<div class="loc">${I.pin}<span>${esc(q.location)}</span></div>`:""}${typePrices(q)||`<div class="price">${priceTxt(q)}</div>`}</div></a>`).join("");
   if(!pd.open){ if(pd.showModal) pd.showModal(); else pd.setAttribute("open",""); }
   buildToc(); pd.querySelector(".pd-in").scrollTop=0;
   const h="/"+slug(p.name); if(!fromRoute && curSlug()!==slug(p.name)){ history.pushState({pd:1},"",h); PUSHED=true; }
