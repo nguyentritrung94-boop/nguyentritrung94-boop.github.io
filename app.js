@@ -328,7 +328,7 @@ const SIC=["<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"curre
     : budget ? `<p class="lead">Chưa có dự án trong mức ngân sách này — liên hệ để được tư vấn căn phù hợp.</p>` : `<p class="lead">Danh sách dự án đang được cập nhật.</p>`;
   $("lf-project").innerHTML=`<option value="">Chưa chọn, cần tư vấn</option>`+list.map(p=>`<option>${esc(p.name)}</option>`).join("");
   $("footProj").innerHTML=list.map((p,i)=>`<a href="/${slug(p.name)}" data-i="${i}">${esc(p.name)}</a>`).join("");
-  observe(); renderStats(); renderHero(list); renderHot(list); renderCompare(); renderAlert();
+  observe(); renderStats(); renderHero(list); renderHeroV(list); renderHot(list); renderCompare(); renderAlert();
 }
 /* chính sách: "@ ghi chú", "+ ưu đãi", còn lại "Tên | Nổi bật | Mốc: giá trị; Mốc: giá trị" */
 /* gộp các đợt liền nhau cùng % ("Đợt 2 · 20/02/2027: 5%" … "Đợt 8 · 20/01/2029: 5%") thành 1 mốc: "5% mỗi đợt · Đợt 2 – 8 · cách nhau khoảng 4 tháng" */
@@ -541,7 +541,7 @@ function renderHot(list){
   const B=[["all","Tất cả",()=>true],["lt4","Dưới 4 tỷ",n=>n<4],["4-7","4 – 7 tỷ",n=>n>=4&&n<=7],["gt7","Trên 7 tỷ",n=>n>7&&n<1e9]].filter(([k,,f])=>k==="all"||items.some(x=>f(hotNum(x.r))));
   let cur="all", open=false; const LIM=5;
   const draw=()=>{ const f=B.find(b=>b[0]===cur)[2], cs=$("hotGrid").children; let n=0, tot=0;
-    for(const el of cs){ const ok=f(+el.dataset.n); if(ok) tot++; const show=ok&&(open||n<LIM); el.classList.toggle("top",show&&n===0); if(show) n++; el.hidden=!show; }
+    for(const el of cs){ const ok=f(+el.dataset.n); if(ok) tot++; const show=ok&&(open||n<LIM); el.classList.remove("top"); /* bỏ nhãn "Giá tốt nhất" — đầu trang đã có 3 căn giá tốt (08/12/2026) */ if(show) n++; el.hidden=!show; }
     const m=$("hotMore"); m.hidden=tot<=LIM; m.textContent="Xem thêm"; m.dataset.need="Muốn xem thêm căn giá tốt"+(cur==="all"?"":" ("+B.find(b=>b[0]===cur)[1]+")");
     $("hotF").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===cur)); };
   $("hotF").innerHTML=B.length>2?B.map(([k,t,f])=>`<button type="button" data-k="${k}">${t}<small>${items.filter(x=>f(hotNum(x.r))).length}</small></button>`).join(""):"";
@@ -561,6 +561,24 @@ function renderHero(list){
   if(all.length){ const m=fmtTy(Math.min(...all)); set("cvMin",m); set("cvMin2",m); }
   if(vons.length){ const v=fmtTy(Math.min(...vons)); set("cvVon",v); set("cvVon2",v); }
   const op=list.filter(p=>/đang mở bán/i.test(p.badge||"")), n=op.length; if(n){ set("cvN",n); set("cvR",[...new Set(op.map(regionOf))].join(" – ")); } if(list.length) set("projH","Căn hộ, nhà phố "+[...new Set(list.map(regionOf))].join(" – "));
+}
+/* đầu trang kiểu A (anh Trung chọn 08/12/2026): 3 căn giá tốt nhất từ bảng "căn tốt" */
+function renderHeroV(list){
+  const v="a";
+  const bia=$("bia"), box=$("hvBox"), h1=bia.querySelector("h1"), pp=bia.querySelector(".h2-txt p"), st=bia.querySelector(".h2-stats"), d=window.__hvD||(window.__hvD=($("cvDate")||{}).textContent||"");
+  const pool=list.flatMap((p,i)=>hotRows(p).map(r=>({p,i,r,n:hotNum(r)}))).filter(x=>x.n<1e9).sort((a,b)=>a.n-b.n);
+  const nm=p=>p.name.replace(/\s*-\s*Imperia Ocean City/i,"").replace(/^Vinhomes Global Gate /,"VGG ");
+  const card=x=>{ const c=img(x.p.image), u="/"+slug(x.p.name); return `<div class="hv-c"><a class="im" href="${u}" data-i="${x.i}" style="${c?`background-image:url('${esc(c)}')`:""}"><span>${esc(x.r.type)}</span></a><div class="bd"><a class="pj" href="${u}" data-i="${x.i}">${esc(nm(x.p))}</a><div class="ty">${esc(x.r.type)} · ${esc(x.r.area)}</div><div class="mt">${esc([x.r.floor&&("Tầng "+x.r.floor),x.r.dir&&("Hướng "+x.r.dir)].filter(Boolean).join(" · "))}&nbsp;</div><div class="pr"><b>${esc(x.r.price)}</b><small>Giá TT sớm</small></div>${hotAsk(x.p,x.r,"btn zalo","Hỏi căn này qua Zalo")}</div></div>`; };
+  /* chọn 3 căn: rẻ nhất, rồi ưu tiên dự án khác và loại căn khác */
+  const pick3=arr=>{ const out=[]; for(const pass of [x=>!out.some(o=>o.p===x.p||o.r.type===x.r.type), x=>!out.some(o=>o.p===x.p), x=>!out.includes(x)]) for(const x of arr){ if(out.length>=3) break; if(pass(x)) out.push(x); } return out; };
+  if(v==="a"){
+    const top=pick3(pool.filter(x=>!isLK(x.r))); if(!top.length) return;
+    h1.innerHTML=`Căn giá tốt nhất<br>tuần này`;
+    const z=list.find(p=>/0% lãi đến khi nhận nhà/i.test(p.von||""));
+    pp.innerHTML=`Giá gốc chủ đầu tư, đã trừ chiết khấu thanh toán sớm · Vay đến 70%${z?`, 0% lãi đến khi nhận nhà (${esc(nm(z))})`:""}. Cập nhật <span>${esc(d)}</span>.`;
+    box.innerHTML=`<div class="hv-cards">${top.map(card).join("")}</div><div class="hv-note">Tầng ghi dạng 0x/1x/2x · <a href="#can-tot">Xem thêm căn giá tốt</a></div>`;
+    box.hidden=false; st.hidden=true; bia.classList.add("hv-on");
+  }
 }
 (function(){ const t=document.getElementById("tick"); if(!t) return; const end=new Date(t.dataset.until+"T23:59:59+07:00"); const left=Math.ceil((end-Date.now())/864e5);
   if(left<1){ t.remove(); return; } t.querySelector(".tick-left").textContent=left; const row=t.querySelector(".tick-row"); const cp=row.cloneNode(true); cp.setAttribute("aria-hidden","true"); cp.querySelectorAll("a").forEach(a=>a.tabIndex=-1); row.parentNode.appendChild(cp); })();
