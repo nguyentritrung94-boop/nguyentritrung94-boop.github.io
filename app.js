@@ -330,7 +330,7 @@ const SIC=["<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"curre
   if(useG) shown=gOrder.flatMap(g=>shown.filter(x=>grpOf(x.p)===g));
   $("pjCount").innerHTML=`Đang hiển thị <b>${shown.length}</b> / ${list.length} dự án`;
   $("projects").innerHTML = shown.length ? shown.map(({p,i},k)=>{
-    const g=grpOf(p), gh=useG&&(k===0||grpOf(shown[k-1].p)!==g)?`<div class="pj-grp"><b>${esc(g)}</b><span>${shown.filter(x=>grpOf(x.p)===g).length} dự án${areaOf(p)===g?" cùng khu":""}</span></div>`:"";
+    const g=grpOf(p), gh=useG&&(k===0||grpOf(shown[k-1].p)!==g)?`<div class="pj-grp${areaOf(p)===g?" is-khu":""}"><i>${areaOf(p)===g?"Khu đô thị":"Khu vực"}</i><b>${esc(g)}</b><span>${shown.filter(x=>grpOf(x.p)===g).length} dự án</span></div>`:"";
     const cover=img(p.image); const tags=[p.badge?`<span class="hot">${esc(p.badge)}</span>`:"", (p.type&&!p.badge)?`<span>${esc(p.type.split("·")[0].trim())}</span>`:"", p.handover?`<span class="gold">Bàn giao ${esc(p.handover.replace(/^dự kiến\s*/i,""))}</span>`:""].join("");
     return gh+`<a class="card reveal" style="--d:${(shown.findIndex(x=>x.i===i)%3)*110}ms" href="/${slug(p.name)}" data-i="${i}" aria-label="Xem chi tiết ${esc(p.name)}">
       ${cover?`<img src="${esc(cover)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">`:`<div class="ph"></div>`}
