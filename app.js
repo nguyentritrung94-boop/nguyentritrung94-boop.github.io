@@ -581,7 +581,7 @@ function renderHero(list){
 /* đầu trang kiểu A (anh Trung chọn 08/12/2026): 3 căn giá tốt nhất từ bảng "căn tốt" */
 function renderHeroV(list){
   const v="a";
-  const bia=$("bia"), box=$("hvBox"); if(!bia||!box) return; const h1=bia.querySelector("h1"), pp=bia.querySelector(".h2-txt p"), st=bia.querySelector(".h2-stats"), d=window.__hvD||(window.__hvD=($("cvDate")||{}).textContent||"");
+  const bia=$("bia"), box=$("hvBox"); if(!bia||!box) return; const h1=bia.querySelector("h1"), pp=bia.querySelector(".h2-txt p"), st=bia.querySelector(".h2-stats"), d=window.__hvD||(window.__hvD=($("cvDate")||{}).textContent||""); if(!h1||!pp) return;
   const pool=list.flatMap((p,i)=>hotRows(p).map(r=>({p,i,r,n:hotNum(r)}))).filter(x=>x.n<1e9).sort((a,b)=>a.n-b.n);
   const nm=p=>p.name.replace(/\s*-\s*Imperia Ocean City/i,"").replace(/^Vinhomes Global Gate /,"VGG ");
   const card=x=>{ const c=img(x.p.image), u="/"+slug(x.p.name); return `<div class="hv-c"><a class="im" href="${u}" data-i="${x.i}" style="${c?`background-image:url('${esc(c)}')`:""}"><span>${esc(x.r.type)}</span></a><div class="bd"><a class="pj" href="${u}" data-i="${x.i}">${esc(nm(x.p))}</a><div class="ty">${esc(x.r.type)} · ${esc(x.r.area)}</div><div class="mt">${esc([x.r.floor&&("Tầng "+x.r.floor),x.r.dir&&("Hướng "+x.r.dir)].filter(Boolean).join(" · "))}&nbsp;</div><div class="pr"><b>${esc(x.r.price)}</b><small>Giá TT sớm</small></div>${hotAsk(x.p,x.r,"btn zalo","Hỏi căn này qua Zalo")}</div></div>`; };
