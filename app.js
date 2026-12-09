@@ -50,22 +50,22 @@ function renderProfile(p){
   if(p.email) cl.push(`<a href="mailto:${esc(p.email)}"><i>${I.mail}</i><span><small>Email</small><b>${esc(p.email)}</b></span></a>`);
   if(p.area) cl.push(`<a href="#du-an"><i>${I.pin}</i><span><small>Khu vực</small><b>${esc(p.area)}</b></span></a>`);
   $("contactList").innerHTML=cl.join("");
-  const so=[]; if(safeUrl(p.facebook)) so.push(["Facebook",p.facebook]); if(safeUrl(p.tiktok)) so.push(["TikTok",p.tiktok]);  $("socials").innerHTML=so.map(([t,u])=>`<a class="btn line sm" href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${esc(t)} ${I.arrow}</a>`).join("");
+  const so=[]; if(safeUrl(p.facebook)) so.push(["Facebook",p.facebook]); if(safeUrl(p.tiktok)) so.push(["TikTok",p.tiktok]);  $("socials").innerHTML=so.map(([t,u])=>`<a data-nosnippet class="btn line sm" href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${esc(t)} ${I.arrow}</a>`).join("");
   if(safeUrl(p.tiktok)){ const t=$("tiktokAll"); t.href=safeUrl(p.tiktok); t.hidden=false; }
   /* khối "Vì sao chọn Trung": ảnh + cam kết (bỏ "Phản hồi đúng lúc" cho gọn) + 5 bước rút gọn */
   const pl=pairs(p.pledge).filter(([t])=>!/phản hồi/i.test(t)).slice(0,4);
   $("pledge").innerHTML=pl.map(([t,d])=>`<li><i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><div><b>${esc(t)}</b><p>${esc(d)}</p></div></li>`).join(""); $("cam-ket").hidden=!pl.length;
   $("whyName").textContent=name;
   const st=pairs(p.process); $("steps").innerHTML=st.map(([t])=>`<li>${esc(t.replace(/\s*&\s*tối ưu quyền lợi/i,""))}</li>`).join(""); $("steps").parentNode.hidden=!st.length;
-  $("whyGo").innerHTML=(zalo?`<a class="btn zalo" href="https://zalo.me/${zalo}" target="_blank" rel="noopener" data-zmsg="Chào anh Trung, tôi muốn được tư vấn chọn căn hộ.">Nhắn Zalo cho Trung</a>`:"")+(tel?`<a class="btn line" href="tel:${tel}">${I.phone}Gọi ${fmtPhone(tel)}</a>`:"");
+  $("whyGo").innerHTML=(zalo?`<a data-nosnippet class="btn zalo" href="https://zalo.me/${zalo}" target="_blank" rel="noopener" data-zmsg="Chào anh Trung, tôi muốn được tư vấn chọn căn hộ.">Nhắn Zalo cho Trung</a>`:"")+(tel?`<a data-nosnippet class="btn line" href="tel:${tel}">${I.phone}Gọi ${fmtPhone(tel)}</a>`:"");
   const be=lines(p.benefits); $("benefits").innerHTML=be.map(b=>`<li>${esc(b)}</li>`).join("");
   // nút gọi
-  const cta=[`<a class="btn gold" href="#du-an">Xem dự án đang bán</a>`];
-  if(tel) cta.push(`<a class="btn light" href="tel:${tel}">${I.phone}Gọi ${fmtPhone(tel)}</a>`); else cta.push(`<a class="btn light" href="#nhan-thong-tin">Nhận bảng hàng &amp; giá</a>`);
-  if(zalo) cta.push(`<a class="btn light" href="https://zalo.me/${zalo}" target="_blank" rel="noopener">Nhắn Zalo</a>`);
+  const cta=[`<a data-nosnippet class="btn gold" href="#du-an">Xem dự án đang bán</a>`];
+  if(tel) cta.push(`<a data-nosnippet class="btn light" href="tel:${tel}">${I.phone}Gọi ${fmtPhone(tel)}</a>`); else cta.push(`<a data-nosnippet class="btn light" href="#nhan-thong-tin">Nhận bảng hàng &amp; giá</a>`);
+  if(zalo) cta.push(`<a data-nosnippet class="btn light" href="https://zalo.me/${zalo}" target="_blank" rel="noopener">Nhắn Zalo</a>`);
   $("heroCta").innerHTML=cta.join("");
   const fab=$("fab"); fab.innerHTML=(zalo?`<a class="z" href="https://zalo.me/${zalo}" target="_blank" rel="noopener" aria-label="Nhắn Zalo">Zalo</a>`:"")+(tel?`<a class="p" href="tel:${tel}" aria-label="Gọi điện">${I.phone}</a>`:""); fab.hidden=!(tel||zalo);
-  const dock=$("dock"); if(tel||zalo){ dock.innerHTML=(tel?`<a class="btn gold" href="tel:${tel}">${I.phone}Gọi ngay</a>`:"")+(zalo?`<a class="btn dark" href="https://zalo.me/${zalo}" target="_blank" rel="noopener">Nhắn Zalo</a>`:""); dock.classList.add("on"); }
+  const dock=$("dock"); if(tel||zalo){ dock.innerHTML=(tel?`<a data-nosnippet class="btn gold" href="tel:${tel}">${I.phone}Gọi ngay</a>`:"")+(zalo?`<a data-nosnippet class="btn dark" href="https://zalo.me/${zalo}" target="_blank" rel="noopener">Nhắn Zalo</a>`:""); dock.classList.add("on"); }
   const fl=[]; if(tel) fl.push(`<a href="tel:${tel}">Hotline: ${fmtPhone(tel)}</a>`); if(p.email) fl.push(`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`); so.forEach(([t,u])=>fl.push(`<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${esc(t)}</a>`));
   $("footLinks").innerHTML=fl.join("");
   renderStats();
@@ -89,7 +89,7 @@ const inBudget = p => { if(!budget) return true; const [,lo,hi]=BUDGETS[budget];
 const priceLabel = p => !p.price ? "Giá bán" : byRoom(p) ? "Giá thanh toán sớm" : "Giá từ";
 const priceAns = p => byRoom(p) ? `Giá thanh toán sớm ${p.name}: ${p.price}. Giá từng căn phụ thuộc diện tích, tầng, hướng và chính sách tại thời điểm mua — liên hệ để nhận bảng giá chi tiết.` : `Giá ${p.name} từ ${p.price}. Giá từng căn phụ thuộc diện tích, tầng, hướng và chính sách tại thời điểm mua — liên hệ để nhận bảng giá chi tiết.`;
 const zaloMsg = p => `Chào anh, em quan tâm dự án ${p.name}. Anh gửi em bảng giá, mặt bằng và chính sách bán hàng mới nhất nhé.`;
-const zaloBtn = (p, cls="btn zalo") => { const z=digits(P.zalo||P.phone); return z ? `<a class="${cls}" href="https://zalo.me/${z}" target="_blank" rel="noopener" data-zmsg="${esc(zaloMsg(p))}">Nhận bảng giá qua Zalo</a>` : ""; };
+const zaloBtn = (p, cls="btn zalo") => { const z=digits(P.zalo||P.phone); return z ? `<a data-nosnippet class="${cls}" href="https://zalo.me/${z}" target="_blank" rel="noopener" data-zmsg="${esc(zaloMsg(p))}">Nhận bảng giá qua Zalo</a>` : ""; };
 function faqOf(p){
   const own = pairs(p.faq).filter(([q,a])=>q&&a);
   const has = re => own.some(([q])=>re.test(q));
@@ -203,7 +203,7 @@ document.addEventListener("submit", async e=>{
     const r=await fetch(API,{method:"POST",body:JSON.stringify({action:"lead",name,phone,project:CUR_PROJ,message:"Xin bảng giá đầy đủ"+(f.get("alert")?". Đăng ký nhận tin căn giá tốt / chính sách mới":"")+" (khung Nhận bảng giá đầy đủ trên trang dự án)",website:f.get("website")})});
     const j=await r.json(); if(!j.ok) throw new Error(j.error); track("generate_lead",{form:"bang_gia_du_an",project:String(CUR_PROJ||""),alert:f.get("alert")?1:0});
     const z=digits(P.zalo||P.phone), msg=`Chào anh, em là ${name}, quan tâm dự án ${CUR_PROJ}. Anh gửi em bảng giá đầy đủ, mặt bằng và chính sách mới nhất nhé. SĐT của em: ${phone}.`;
-    fm.outerHTML=`<div class="pl-done"><b>Đã nhận thông tin</b><span>Chuyên viên sẽ gửi bảng giá qua Zalo số ${esc(fmtPhone(phone))} trong ít phút.</span>${z?`<a class="btn zalo" id="plGo" href="https://zalo.me/${z}" target="_blank" rel="noopener">Mở Zalo nhắn ngay</a>`:""}</div>`;
+    fm.outerHTML=`<div class="pl-done"><b>Đã nhận thông tin</b><span>Chuyên viên sẽ gửi bảng giá qua Zalo số ${esc(fmtPhone(phone))} trong ít phút.</span>${z?`<a data-nosnippet class="btn zalo" id="plGo" href="https://zalo.me/${z}" target="_blank" rel="noopener">Mở Zalo nhắn ngay</a>`:""}</div>`;
     const go=$("plGo"); if(go) go.addEventListener("click",()=>{ try{ navigator.clipboard.writeText(msg).then(()=>toast("Đã chép sẵn tin nhắn — dán vào Zalo để gửi"),()=>{}); }catch(x){} });
   }catch(x){ err.textContent=P.phone?`Chưa gửi được. Anh chị gọi trực tiếp ${fmtPhone(P.phone)} giúp tôi.`:"Chưa gửi được, anh chị thử lại sau ít phút."; err.hidden=false; btn.disabled=false; btn.textContent="Gửi cho tôi qua Zalo"; }
 });
@@ -253,7 +253,7 @@ function renderCompare(){
   ${row("Bàn giao",p=>td(p.handover))}
   ${row("Pháp lý",p=>td(p.legal))}
   ${row("Chủ đầu tư",p=>td(cmpInfo(p,/chủ đầu tư/i)))}
-  ${row("",p=>`<td><div class="acts2"><a class="btn line" href="/${slug(p.name)}" data-open="${esc(slug(p.name))}">Xem chi tiết</a>${zaloBtn(p)}</div></td>`)}
+  ${row("",p=>`<td><div class="acts2"><a data-nosnippet class="btn line" href="/${slug(p.name)}" data-open="${esc(slug(p.name))}">Xem chi tiết</a>${zaloBtn(p)}</div></td>`)}
   </tbody>`;
 }
 $("cmpBed").addEventListener("click", e=>{ const b=e.target.closest("[data-bed]"); if(!b) return; CMPT=b.dataset.bed; renderCompare(); try{ track("compare_bed",{bed:CMPT||"all"}); }catch(x){} });
@@ -548,7 +548,7 @@ const isLK = r => /liền kề|nhà phố/i.test(r.type);
 const vayNum = r => parseFloat(String(r.vay||"").replace(",","."))||0;
 const hotMeta = r => [r.area, r.floor&&("Tầng "+String(r.floor).replace(/^tầng\s*/i,"")), r.dir&&("Hướng "+r.dir)].filter(Boolean).join(" · ");
 const hotMsg = (p,r) => `Chào anh, em quan tâm căn ${r.type} ${r.area}${r.floor?" tầng "+r.floor:""}${r.dir?" hướng "+r.dir:""} dự án ${p.name}, giá ${r.price}. Căn này còn không anh?`;
-const hotAsk = (p,r,cls,txt) => { const z=digits(P.zalo||P.phone); return z?`<a class="${cls}" href="https://zalo.me/${z}" target="_blank" rel="noopener" data-zmsg="${esc(hotMsg(p,r))}">${txt}</a>`:""; };
+const hotAsk = (p,r,cls,txt) => { const z=digits(P.zalo||P.phone); return z?`<a data-nosnippet class="${cls}" href="https://zalo.me/${z}" target="_blank" rel="noopener" data-zmsg="${esc(hotMsg(p,r))}">${txt}</a>`:""; };
 function renderHot(list){
   const box=document.getElementById("can-tot"); if(!box) return;
   const items=list.map((p,i)=>({p,i,r:hotRows(p)[0]})).filter(x=>x.r).sort((a,b)=>hotNum(a.r)-hotNum(b.r));
@@ -635,19 +635,19 @@ function openProject(i, fromRoute){
   const vonLine=r=>isLK(r)?`<em class="hr-von">${esc(p.von||"Vay 50% – 70%, hỗ trợ lãi suất 24 tháng")}</em>`:lo&&loOwn&&loBank&&hotNum(r)?`<em class="hr-von">Vay ${String(loBank).replace(".",",")}%: vốn ban đầu <span class="v">~${money((vayNum(r)||hotNum(r)*lo.f/LO[0].f)*1e9*loOwn/100)}</span> · ${esc(lo.head.replace(/^0%\s*lãi/i,"0đ lãi"))}</em>`:"";
   $("pdHot").innerHTML=hr.map(r=>`<div class="hr"><div><strong>${esc(r.type)} · ${esc(r.area)}</strong>${esc([r.floor&&("Tầng "+String(r.floor).replace(/^tầng\s*/i,"")), r.dir&&("Hướng "+r.dir)].filter(Boolean).join(" · "))}${vonLine(r)}</div><b>${esc(r.price)}<small>Giá TT sớm</small></b><span style="display:flex;gap:14px;align-items:center">${hotAsk(p,r,"","Hỏi căn này →")}${isLK(r)?'<span class="ca" style="visibility:hidden" aria-hidden="true">Tính vay</span>':`<button type="button" class="ca" data-calc="${esc(String(hotNum(r)))}"${vonLine(r)?' data-loan="1"':""}${vayNum(r)?` data-vay="${vayNum(r)}"`:""}>Tính vay</button>`}</span></div>`).join("");
   renderPolicy(p); renderInfo(p); renderLoc(p); renderProg(p); setupCalc(p); renderLead(p); $("alProj").innerHTML=""; $("alProj").hidden=true;
-  const z=digits(P.zalo||P.phone), t0=digits(P.phone); $("pdDock").innerHTML=(t0?`<a class="btn line" href="tel:${t0}">${I.phone}Gọi ngay</a>`:"")+(z?`<a class="btn zalo" href="https://zalo.me/${z}" target="_blank" rel="noopener" data-zmsg="${esc(zaloMsg(p))}">Nhận bảng giá Zalo</a>`:"");
+  const z=digits(P.zalo||P.phone), t0=digits(P.phone); $("pdDock").innerHTML=(t0?`<a data-nosnippet class="btn line" href="tel:${t0}">${I.phone}Gọi ngay</a>`:"")+(z?`<a data-nosnippet class="btn zalo" href="https://zalo.me/${z}" target="_blank" rel="noopener" data-zmsg="${esc(zaloMsg(p))}">Nhận bảng giá Zalo</a>`:"");
   const tel=digits(P.phone);
   const segs=String(p.price||"").split(/\s*·\s*/).map(x=>x.match(/^(.+?)\s+từ\s+(.+)$/i)).filter(Boolean);
   const priceHtml=segs.length>1?`<div class="pr-chips">${segs.map(m=>`<span><em>${esc(m[1])}</em><i>từ <b>${esc(m[2])}</b></i></span>`).join("")}</div>`:`<b>${esc(p.price||"Liên hệ")}</b>`;
-  $("pdHl").innerHTML=`<div class="pr-main"><small>${priceLabel(p)}</small>${priceHtml}${vonTxt(p)}</div><div class="go">${zaloBtn(p)}${tel?`<a class="btn line" href="tel:${tel}">${I.phone}Gọi ${fmtPhone(tel)}</a>`:""}</div>`;
+  $("pdHl").innerHTML=`<div class="pr-main"><small>${priceLabel(p)}</small>${priceHtml}${vonTxt(p)}</div><div class="go" data-nosnippet>${zaloBtn(p)}${tel?`<a data-nosnippet class="btn line" href="tel:${tel}">${I.phone}Gọi ${fmtPhone(tel)}</a>`:""}</div>`;
   const fq=faqOf(p); $("pdFaqT").textContent="Hỏi – đáp về "+p.name;
   $("pdFaq").innerHTML=fq.map(([q,a],k)=>`<details${k===0?" open":""}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join(""); $("pdFaqBox").hidden=!fq.length;
   /* khung "người đồng hành": người thật đứng sau dự án */
   if(P.name){ const ph=P.photo?`<img src="${esc(P.photo)}" alt="${esc(P.name)}" loading="lazy">`:`<span class="ini">${esc(initial(P.name))}</span>`;
-    $("pdCs").innerHTML=`${ph}<div class="cs-t"><small>Người đồng hành cùng anh chị tại ${esc(p.name)}</small><b>${esc(P.name)}</b><p>${esc($("footRole").textContent)}</p><div class="cs-go">${tel?`<a class="btn line" href="tel:${tel}">${I.phone}Gọi ${fmtPhone(tel)}</a>`:""}${zaloBtn(p,"btn zalo").replace("Nhận bảng giá qua Zalo","Nhắn Zalo tư vấn")}</div></div>`;
+    $("pdCs").innerHTML=`${ph}<div class="cs-t"><small>Người đồng hành cùng anh chị tại ${esc(p.name)}</small><b>${esc(P.name)}</b><p>${esc($("footRole").textContent)}</p><div class="cs-go">${tel?`<a data-nosnippet class="btn line" href="tel:${tel}">${I.phone}Gọi ${fmtPhone(tel)}</a>`:""}${zaloBtn(p,"btn zalo").replace("Nhận bảng giá qua Zalo","Nhắn Zalo tư vấn")}</div></div>`;
     $("pdCs").hidden=false; }
-  $("pdActs").innerHTML=`<a class="btn gold" href="#nhan-thong-tin" data-proj="${esc(p.name)}">Đăng ký nhận bảng giá ${esc(p.name)}</a>`+(P.name?"":zaloBtn(p,"btn line")+(tel?`<a class="btn line" href="tel:${tel}">${I.phone}Gọi ${fmtPhone(tel)}</a>`:""));
-  $("pdBarActs").innerHTML=tel?`<a class="btn gold sm" href="tel:${tel}">${I.phone}Gọi ngay</a>`:"";
+  $("pdActs").innerHTML=`<a data-nosnippet class="btn gold" href="#nhan-thong-tin" data-proj="${esc(p.name)}">Đăng ký nhận bảng giá ${esc(p.name)}</a>`+(P.name?"":zaloBtn(p,"btn line")+(tel?`<a data-nosnippet class="btn line" href="tel:${tel}">${I.phone}Gọi ${fmtPhone(tel)}</a>`:""));
+  $("pdBarActs").innerHTML=tel?`<a data-nosnippet class="btn gold sm" href="tel:${tel}">${I.phone}Gọi ngay</a>`:"";
   /* dự án cùng khu (08/12/2026): cùng cụm Cổ Loa / Ocean City lên trước, rồi cùng tỉnh */
   const rg=regionOf(p), ar=areaOf(p), near=q=>!!ar&&areaOf(q)===ar, score=q=>(near(q)?2:0)+(regionOf(q)===rg?1:0), others=PROJECTS.map((q,j)=>({q,j})).filter(x=>x.j!==i).sort((a,b)=>score(b.q)-score(a.q)).slice(0,4);
   $("pdOthT").textContent=others.some(x=>near(x.q))?"Dự án cùng khu vực và lân cận":"Dự án khác đang phân phối";
