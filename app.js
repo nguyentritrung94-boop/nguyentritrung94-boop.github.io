@@ -598,16 +598,19 @@ function renderHeroV(list){
 }
 (function(){ const t=document.getElementById("tick"); if(!t) return; const end=new Date(t.dataset.until+"T23:59:59+07:00"); const left=Math.ceil((end-Date.now())/864e5);
   if(left<1){ t.remove(); return; } t.querySelector(".tick-left").textContent=left; const row=t.querySelector(".tick-row"); const cp=row.cloneNode(true); cp.setAttribute("aria-hidden","true"); cp.querySelectorAll("a").forEach(a=>a.tabIndex=-1); row.parentNode.appendChild(cp); })();
+function vCard(v,showProj){
+  const u=v.id?`https://www.tiktok.com/@nguyentritrungbds/video/${v.id}`:safeUrl(v.url), yt=ytId(u);
+  const tt=/tiktok/i.test(u)?"TikTok":(yt?"YouTube":"Video"), d=v.dur?`${Math.floor(v.dur/60)}:${String(v.dur%60).padStart(2,"0")}`:"";
+  const th=v.thumb?img(v.thumb):(yt?`https://img.youtube.com/vi/${yt}/hqdefault.jpg`:"");
+  return `<a class="vcard" href="${esc(u)}" target="_blank" rel="noopener" aria-label="Xem video trên ${tt}: ${esc(v.title)}">
+    ${th?`<img src="${esc(th)}" alt="${esc(v.title)}" loading="lazy" width="480" height="688">`:""}<span class="src">${tt}${d?`<span class="dur">· ${d}</span>`:""}</span><span class="play">${I.play}</span>
+    <span class="cap">${showProj&&v.project?`<small>${esc(v.project)}</small>`:""}${esc(v.title)}</span></a>`;
+}
 function renderVideos(list){
-  VIDEOS=[]; const box=document.getElementById("videos"); if(!box) return;
-  if(!list.length){ $("video").hidden=true; return; } $("video").hidden=false;
-  box.innerHTML=list.map(v=>{
-    const id=ytId(v.url), proj=PROJECTS.find(p=>p.name.toLowerCase()===String(v.project).toLowerCase());
-    const thumb = id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : img(proj?.image);
-    const src = /tiktok/i.test(v.url) ? "TikTok" : (id ? "YouTube" : "Video");
-    return `<a class="vcard" href="${esc(safeUrl(v.url))}" target="_blank" rel="noopener">
-      ${thumb?`<img src="${esc(thumb)}" alt="" loading="lazy">`:""}<span class="src">${src}</span><span class="play">${I.play}</span>
-      <span class="cap">${v.project?`<small>${esc(v.project)}</small>`:""}${esc(v.title)}</span></a>`;}).join("");
+  VIDEOS=(list||[]).filter(v=>v&&(v.id||safeUrl(v.url)));
+  const box=document.getElementById("videos"); if(!box) return;
+  if(!VIDEOS.length){ $("video").hidden=true; return; } $("video").hidden=false;
+  box.innerHTML=VIDEOS.map(v=>vCard(v,true)).join("");
   renderStats();
 }
 
@@ -627,7 +630,7 @@ function openProject(i, fromRoute){
   $("pdFacts").innerHTML=f.map(([k,v])=>`<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join("");
   $("pdDesc").textContent=p.desc||"Liên hệ để nhận thông tin chi tiết về dự án, bảng hàng và chính sách bán hàng mới nhất.";
   const vids=VIDEOS.filter(v=>String(v.project).toLowerCase()===p.name.toLowerCase());
-  $("pdVids").innerHTML=vids.map(v=>`<a href="${esc(safeUrl(v.url))}" target="_blank" rel="noopener">${I.play}${esc(v.title)}</a>`).join("");
+  $("pdVids").innerHTML=vids.map(v=>vCard(v,false)).join(""); $("pdVidBox").hidden=!vids.length; $("pdVidT").textContent="Video thực tế tại "+p.name;
   renderRich(p);
   const hr=hotRows(p); $("pdHotBox").hidden=!hr.length; $("pdHotT").textContent=hr.length+" căn giá tốt nhất tại "+p.name;
   /* phương án vay có giá rõ ràng → "Vay 70%: vốn ban đầu ~X" (giá gói vay suy từ giá TT sớm) */
@@ -849,7 +852,7 @@ const top_=$("top"); const onScroll=()=>top_.classList.toggle("solid", scrollY>6
 /* tải dữ liệu từ Google Sheet */
 /* 5 dự án ưu tiên đẩy top Google luôn đứng đầu trang chủ (05/12/2026) */
 const PRIO=['Iconia Lakeside','Vinhomes Global Gate Hạ Long','Gamuda Central Park','Vinhomes Olympic','Vinhomes King Park'], prioRank=p=>{ const k=PRIO.indexOf(p.name); return k<0?99:k; };
-function apply(d){ const BG=window.__BG; if(d.projects) d.projects=d.projects.map((p,i)=>({p,i})).sort((a,b)=>prioRank(a.p)-prioRank(b.p)||a.i-b.i).map(x=>x.p); if(BG) (d.projects||[]).forEach(p=>{ if(BG[p.name]) p.bangiao=BG[p.name]; }); const X=window.__PREVIEW; if(X){ d.projects=d.projects||[]; d.projects.forEach(p=>Object.assign(p,X[p.name]||{})); Object.entries(X).forEach(([n,o])=>{ if(o.__new && !d.projects.some(p=>p.name===n)) d.projects.push(Object.assign({name:n},o)); }); } renderProjects(d.projects||[]); renderVideos(d.videos||[]); renderProfile(d.profile||{}); renderHot(d.projects||[]); renderCompare(); observe(); route(); if(window.__cmpGo) [350,1200].forEach(ms=>setTimeout(()=>$("so-sanh").scrollIntoView({behavior:"instant"}),ms)); }
+function apply(d){ const BG=window.__BG; if(d.projects) d.projects=d.projects.map((p,i)=>({p,i})).sort((a,b)=>prioRank(a.p)-prioRank(b.p)||a.i-b.i).map(x=>x.p); if(BG) (d.projects||[]).forEach(p=>{ if(BG[p.name]) p.bangiao=BG[p.name]; }); const X=window.__PREVIEW; if(X){ d.projects=d.projects||[]; d.projects.forEach(p=>Object.assign(p,X[p.name]||{})); Object.entries(X).forEach(([n,o])=>{ if(o.__new && !d.projects.some(p=>p.name===n)) d.projects.push(Object.assign({name:n},o)); }); } renderProjects(d.projects||[]); renderVideos(window.__VIDS||d.videos||[]); renderProfile(d.profile||{}); renderHot(d.projects||[]); renderCompare(); observe(); route(); if(window.__cmpGo) [350,1200].forEach(ms=>setTimeout(()=>$("so-sanh").scrollIntoView({behavior:"instant"}),ms)); }
 async function load(){
   let cache=null; try{ cache=JSON.parse(localStorage.getItem("site-cache-v2")||"null"); }catch(e){}
   if(cache) apply(cache);

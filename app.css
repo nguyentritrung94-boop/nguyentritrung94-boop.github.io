@@ -256,6 +256,11 @@ dialog.lb::backdrop{background:#0b0b0f}
 .vcard .cap{position:absolute;left:14px;right:14px;bottom:14px;z-index:1;font-weight:600;font-size:14px;line-height:1.35}
 .vcard .cap small{display:block;color:var(--yellow);font-size:11.5px;font-weight:700;text-transform:uppercase;margin-bottom:3px}
 #video .head .btn{order:3}
+.vcard{aspect-ratio:480/688}
+.vcard .src{display:flex;gap:6px}
+.vcard .dur{font-weight:600;text-transform:none}
+.pd .vgrid{grid-auto-columns:minmax(180px,210px)}
+#video .vnote{color:var(--muted,#6b6b6b);font-size:13.5px;margin-top:10px}
 
 /* quan điểm: dải xanh than */
 .creed{background:var(--navy);color:#fff;text-align:center}
