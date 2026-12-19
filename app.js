@@ -5,6 +5,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const digits = p => { let d=String(p||"").replace(/\D/g,""); if(d.startsWith("84")&&d.length>=11) d="0"+d.slice(2); return d; };
 const fmtPhone = p => { const d=digits(p); return d.length===10 ? d.replace(/(\d{4})(\d{3})(\d{3})/,"$1 $2 $3") : d; };
 const safeUrl = u => { u=String(u||"").trim(); return /^https?:\/\//i.test(u)||/^\/img\/[\w.-]+$/.test(u) ? u : ""; };
+const cw = u => (window.__CW||[]).includes(u) ? u.replace(/\.jpg$/, "-c.webp") : u;
 function img(u){ u=safeUrl(u); const m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/); return m ? `https://lh3.googleusercontent.com/d/${m[1]}=w1600` : u; }
 const lines = s => String(s||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
 const pairs = s => lines(s).map(l=>{ const i=l.indexOf("|"); return i<0 ? [l,""] : [l.slice(0,i).trim(), l.slice(i+1).trim()]; });
@@ -336,7 +337,7 @@ const SIC=["<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"curre
   $("pjCount").innerHTML=`Đang hiển thị <b>${shown.length}</b> / ${list.length} dự án`;
   $("projects").innerHTML = shown.length ? shown.map(({p,i},k)=>{
     const g=grpOf(p), gh=useG&&(k===0||grpOf(shown[k-1].p)!==g)?`<div class="pj-grp"><i>Khu vực</i><b>${esc(g)}</b><span>${shown.filter(x=>grpOf(x.p)===g).length} dự án</span></div>`:"";
-    const cover=img(p.image); const tags=[p.badge?`<span class="hot">${esc(p.badge)}</span>`:"", (p.type&&!p.badge)?`<span>${esc(p.type.split("·")[0].trim())}</span>`:"", p.handover?`<span class="gold">Bàn giao ${esc(p.handover.replace(/^dự kiến\s*/i,""))}</span>`:""].join("");
+    const cover=cw(img(p.image)); const tags=[p.badge?`<span class="hot">${esc(p.badge)}</span>`:"", (p.type&&!p.badge)?`<span>${esc(p.type.split("·")[0].trim())}</span>`:"", p.handover?`<span class="gold">Bàn giao ${esc(p.handover.replace(/^dự kiến\s*/i,""))}</span>`:""].join("");
     return gh+`<a class="card reveal" style="--d:${(shown.findIndex(x=>x.i===i)%3)*110}ms" href="/${slug(p.name)}" data-i="${i}" aria-label="Xem chi tiết ${esc(p.name)}">
       ${cover?`<img src="${esc(cover)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">`:`<div class="ph"></div>`}
       <div class="tags">${tags}</div>
@@ -654,7 +655,7 @@ function openProject(i, fromRoute){
   /* dự án cùng khu (08/12/2026): cùng cụm Cổ Loa / Ocean City lên trước, rồi cùng tỉnh */
   const rg=regionOf(p), ar=areaOf(p), near=q=>!!ar&&areaOf(q)===ar, score=q=>(near(q)?2:0)+(regionOf(q)===rg?1:0), others=PROJECTS.map((q,j)=>({q,j})).filter(x=>x.j!==i).sort((a,b)=>score(b.q)-score(a.q)).slice(0,4);
   $("pdOthT").textContent=others.some(x=>near(x.q))?"Dự án cùng khu vực và lân cận":"Dự án khác đang phân phối";
-  $("pdOthers").innerHTML=others.map(({q,j})=>`<a class="card" href="/${slug(q.name)}" data-i="${j}">${img(q.image)?`<img src="${esc(img(q.image))}" alt="" loading="lazy">`:`<div class="ph"></div>`}<div class="txt">${near(q)?`<span class="near">Cùng khu vực</span>`:""}<h3>${esc(q.name)}</h3>${q.location?`<div class="loc">${I.pin}<span>${esc(q.location)}</span></div>`:""}${typePrices(q)||`<div class="price">${priceTxt(q)}</div>`}</div></a>`).join("");
+  $("pdOthers").innerHTML=others.map(({q,j})=>`<a class="card" href="/${slug(q.name)}" data-i="${j}">${img(q.image)?`<img src="${esc(cw(img(q.image)))}" alt="" loading="lazy">`:`<div class="ph"></div>`}<div class="txt">${near(q)?`<span class="near">Cùng khu vực</span>`:""}<h3>${esc(q.name)}</h3>${q.location?`<div class="loc">${I.pin}<span>${esc(q.location)}</span></div>`:""}${typePrices(q)||`<div class="price">${priceTxt(q)}</div>`}</div></a>`).join("");
   if(!pd.open){ if(pd.showModal) pd.showModal(); else pd.setAttribute("open",""); }
   buildToc(); pd.querySelector(".pd-in").scrollTop=0;
   const h="/"+slug(p.name); if(!fromRoute && curSlug()!==slug(p.name)){ history.pushState({pd:1},"",h); PUSHED=true; }
@@ -689,7 +690,7 @@ document.addEventListener("click", e=>{
 
 /* nội dung chi tiết: tiện ích kèm ảnh, mặt bằng theo nhóm, thư viện ảnh */
 const parseRows = s => lines(s).map(l => { const p = l.split(/\s*\|\s*/); const last = (p[p.length-1]||"").trim(); const u = /^(https?:\/\/|\/img\/)/i.test(last) ? p.pop().trim() : ""; return { u, parts: p.map(x=>x.trim()).filter(Boolean) }; });
-const thumb = (u, w=520) => /^https:\/\/lh3\.googleusercontent\.com\/d\//.test(u) ? u.replace(/=w\d+$/, "=w"+w) : /^https:\/\/(cdn|server)\.g-hub\.vn\//i.test(u) ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=${w}&we&output=webp&q=82` : u;
+const thumb = (u, w=520) => /^\/img\/dg-.+\.jpg$/.test(u) ? u.replace(/\.jpg$/, "-t.webp") : /^https:\/\/lh3\.googleusercontent\.com\/d\//.test(u) ? u.replace(/=w\d+$/, "=w"+w) : /^https:\/\/(cdn|server)\.g-hub\.vn\//i.test(u) ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=${w}&we&output=webp&q=82` : u;
 const big = u => /^https:\/\/lh3\.googleusercontent\.com\/d\//.test(u) ? u.replace(/=w\d+$/, "=w2600") : u;
 const pdfOrig = u => /#pdf$/.test(u) ? u.replace(/#pdf$/, "") : "";
 const ERR = `onerror="if(this.dataset.f){this.closest('figure')&&this.closest('figure').remove()}else{this.dataset.f=1;this.src=this.dataset.full}"`;
