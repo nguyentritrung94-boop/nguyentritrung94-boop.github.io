@@ -1307,3 +1307,4 @@ h1,h2,.hero2 h1,.seo-post h1{font-weight:700!important}
 .menu a.hl:hover .hl-i{background:var(--orange);color:#fff}
 @media (max-width:1180px){.menu a.hl .hl-t{display:none}.menu a.hl{padding-left:10px;margin-left:6px}}
 @media (max-width:900px){.menu a.hl{border-left:0;margin-left:0;padding:4px}}
+.acts .btn{white-space:normal;max-width:100%;text-align:center}
