@@ -611,7 +611,7 @@ function renderVideos(list){
   VIDEOS=(list||[]).filter(v=>v&&(v.id||safeUrl(v.url)));
   const box=document.getElementById("videos"); if(!box) return;
   if(!VIDEOS.length){ $("video").hidden=true; return; } $("video").hidden=false;
-  box.innerHTML=VIDEOS.map(v=>vCard(v,true)).join("");
+  /* 21/12/2026: home:false = chỉ hiện ở trang dự án, ẩn ở dải video trang chủ (bìa chưa đẹp) */ box.innerHTML=VIDEOS.filter(v=>v.home!==false).map(v=>vCard(v,true)).join("");
   renderStats();
 }
 
