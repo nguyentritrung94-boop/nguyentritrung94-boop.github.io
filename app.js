@@ -242,7 +242,7 @@ function renderCompare(){
     + row(`Diện tích ${esc(CMPT)}`,p=>{ const a=bedRows(p).map(areaNum).filter(Boolean); if(!a.length) return td(""); const mn=Math.min(...a), mx=Math.max(...a); return td(mn===mx?fmtM2(mn):fmtM2(mn).replace(" m²","")+" – "+fmtM2(mx)); })
     + row("Giá / m²",(p,k)=>{ const r=bb[k], a=r&&areaNum(r); return td(r&&a&&hotNum(r)<1e8?"~"+String(Math.round(hotNum(r)/a*1000*10)/10).replace(".",",")+" triệu/m²":""); })
     + row(`Các căn ${esc(CMPT)} tốt`,p=>{ const rs=bedRows(p).sort((a,b)=>hotNum(a)-hotNum(b)); return rs.length?`<td>${rs.map(r=>`<div>${esc(fmtTy(hotNum(r)))}<span class="sub2">${esc([r.type,r.area.split("·")[0].trim(),r.floor?"tầng "+r.floor:"",r.dir].filter(Boolean).join(" · "))}</span></div>`).join("")}</td>`:td(""); });
-  $("cmp").innerHTML=`<thead><tr><th></th>${L.map(p=>`<th scope="col">${img(p.image)?`<img src="${esc(img(p.image))}" alt="" loading="lazy">`:""}<b>${esc(p.name)}</b></th>`).join("")}</tr></thead><tbody>
+  $("cmp").innerHTML=`<thead><tr><th></th>${L.map(p=>`<th scope="col">${img(p.image)?`<img src="${esc(img(p.image))}" alt="Phối cảnh ${esc(p.name)}" loading="lazy">`:""}<b>${esc(p.name)}</b></th>`).join("")}</tr></thead><tbody>
   ${bedHtml}${CMPT?"":row("Căn giá tốt nhất",(p,k)=>{ const b=best[k]; return b?`<td class="${L.length>1&&b.v===lo?"best":""}"><span class="pr">${esc(b.t)}</span>${b.s?`<small>${esc(b.s)}</small>`:""}${L.length>1&&b.v===lo?`<span class="tag">Giá tốt nhất</span>`:""}</td>`:`<td><small>Chưa có giá – liên hệ</small></td>`; })}
   ${row("Giá theo loại căn",p=>td((p.price||"").split(/\s*·\s*/).join(" · ")))}
   ${row("Trạng thái",p=>td(p.badge))}
@@ -339,7 +339,7 @@ const SIC=["<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"curre
     const g=grpOf(p), gh=useG&&(k===0||grpOf(shown[k-1].p)!==g)?`<div class="pj-grp"><i>Khu vực</i><b>${esc(g)}</b><span>${shown.filter(x=>grpOf(x.p)===g).length} dự án</span></div>`:"";
     const cover=cw(img(p.image)); const tags=[p.badge?`<span class="hot">${esc(p.badge)}</span>`:"", (p.type&&!p.badge)?`<span>${esc(p.type.split("·")[0].trim())}</span>`:"", p.handover?`<span class="gold">Bàn giao ${esc(p.handover.replace(/^dự kiến\s*/i,""))}</span>`:""].join("");
     return gh+`<a class="card reveal" style="--d:${(shown.findIndex(x=>x.i===i)%3)*110}ms" href="/${slug(p.name)}" data-i="${i}" aria-label="Xem chi tiết ${esc(p.name)}">
-      ${cover?`<img src="${esc(cover)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">`:`<div class="ph"></div>`}
+      ${cover?`<img src="${esc(cover)}" alt="Phối cảnh dự án ${esc(p.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">`:`<div class="ph"></div>`}
       <div class="tags">${tags}</div>
       <div class="txt"><h3>${esc(p.name)}</h3>${p.location?`<div class="loc">${I.pin}<span>${esc(p.location)}</span></div>`:""}${typePrices(p)||`<div class="price">${priceTxt(p)}</div>`}${vonTxt(p)}<span class="more">Xem chi tiết ${I.arrow}</span></div></a>`;}).join("")
     : (budget||dev||kind||stt||pjq||region!=="Tất cả") ? `<p class="lead">Chưa có dự án phù hợp bộ lọc này — liên hệ để được tư vấn căn phù hợp.</p>` : `<p class="lead">Danh sách dự án đang được cập nhật.</p>`;
@@ -655,7 +655,7 @@ function openProject(i, fromRoute){
   /* dự án cùng khu (08/12/2026): cùng cụm Cổ Loa / Ocean City lên trước, rồi cùng tỉnh */
   const rg=regionOf(p), ar=areaOf(p), near=q=>!!ar&&areaOf(q)===ar, score=q=>(near(q)?2:0)+(regionOf(q)===rg?1:0), others=PROJECTS.map((q,j)=>({q,j})).filter(x=>x.j!==i).sort((a,b)=>score(b.q)-score(a.q)).slice(0,4);
   $("pdOthT").textContent=others.some(x=>near(x.q))?"Dự án cùng khu vực và lân cận":"Dự án khác đang phân phối";
-  $("pdOthers").innerHTML=others.map(({q,j})=>`<a class="card" href="/${slug(q.name)}" data-i="${j}">${img(q.image)?`<img src="${esc(cw(img(q.image)))}" alt="" loading="lazy">`:`<div class="ph"></div>`}<div class="txt">${near(q)?`<span class="near">Cùng khu vực</span>`:""}<h3>${esc(q.name)}</h3>${q.location?`<div class="loc">${I.pin}<span>${esc(q.location)}</span></div>`:""}${typePrices(q)||`<div class="price">${priceTxt(q)}</div>`}</div></a>`).join("");
+  $("pdOthers").innerHTML=others.map(({q,j})=>`<a class="card" href="/${slug(q.name)}" data-i="${j}">${img(q.image)?`<img src="${esc(cw(img(q.image)))}" alt="Phối cảnh dự án ${esc(q.name)}" loading="lazy">`:`<div class="ph"></div>`}<div class="txt">${near(q)?`<span class="near">Cùng khu vực</span>`:""}<h3>${esc(q.name)}</h3>${q.location?`<div class="loc">${I.pin}<span>${esc(q.location)}</span></div>`:""}${typePrices(q)||`<div class="price">${priceTxt(q)}</div>`}</div></a>`).join("");
   if(!pd.open){ if(pd.showModal) pd.showModal(); else pd.setAttribute("open",""); }
   buildToc(); pd.querySelector(".pd-in").scrollTop=0;
   const h="/"+slug(p.name); if(!fromRoute && curSlug()!==slug(p.name)){ history.pushState({pd:1},"",h); PUSHED=true; }
