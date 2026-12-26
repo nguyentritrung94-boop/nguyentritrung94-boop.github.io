@@ -545,6 +545,11 @@ const hotRows = p => lines(p.hot).map(l=>{ const a=l.split(/\s*\|\s*/); return {
 const hotNum = r => parseFloat(String(r.price).replace(",","."))||1e9;
 /* cột thứ 6 của "căn tốt" = giá căn khi chọn phương án vay (theo bảng hàng SalePro) */
 /* nhà phố liền kề: chính sách vay riêng → không dùng máy tính vay căn hộ */
+/* giữ lựa chọn bộ lọc khi trang tải lại giá mới từ Sheet */
+const HOTS = {md:"gia",cur:"all"};
+/* vốn tự có = (100% − phần ngân hàng cho vay) × giá gói vay; không có giá gói vay thì trả 0 */
+const bankPct = p => { for(const l of lines(p.policy)){ if(!/^vay/i.test(l)) continue; const m=l.match(/vay[^%|;]*?(\d{2})%/i); if(m) return +m[1]; } return 0; };
+const ownNum = (p,r) => { const b=bankPct(p), v=vayNum(r); return b&&v?Math.round(v*(100-b))/100:0; };
 const isLK = r => /liền kề|nhà phố/i.test(r.type);
 const vayNum = r => parseFloat(String(r.vay||"").replace(",","."))||0;
 const hotMeta = r => [r.area, r.floor&&("Tầng "+String(r.floor).replace(/^tầng\s*/i,"")), r.dir&&("Hướng "+r.dir)].filter(Boolean).join(" · ");
@@ -552,24 +557,32 @@ const hotMsg = (p,r) => `Chào anh, em quan tâm căn ${r.type} ${r.area}${r.flo
 const hotAsk = (p,r,cls,txt) => { const z=digits(P.zalo||P.phone); return z?`<a data-nosnippet class="${cls}" href="https://zalo.me/${z}" target="_blank" rel="noopener" data-zmsg="${esc(hotMsg(p,r))}">${txt}</a>`:""; };
 function renderHot(list){
   const box=document.getElementById("can-tot"); if(!box) return;
-  const items=list.map((p,i)=>({p,i,r:hotRows(p)[0]})).filter(x=>x.r).sort((a,b)=>hotNum(a.r)-hotNum(b.r));
+  const all=list.flatMap((p,i)=>hotRows(p).map((r,k)=>({p,i,r,k,n:hotNum(r),v:ownNum(p,r)})));
+  const items=all.filter(x=>!x.k).sort((a,b)=>a.n-b.n);
   box.hidden=!items.length;
-  /* lọc nhanh theo ngân sách; mỗi lựa chọn chỉ hiện 5 căn giá tốt nhất (anh Trung yêu cầu 30/11/2026) */
-  const B=[["all","Tất cả",()=>true],["lt4","Dưới 4 tỷ",n=>n<4],["4-7","4 – 7 tỷ",n=>n>=4&&n<=7],["gt7","Trên 7 tỷ",n=>n>7&&n<1e9]].filter(([k,,f])=>k==="all"||items.some(x=>f(hotNum(x.r))));
-  let cur="all", open=false; const LIM=5;
-  const draw=()=>{ const f=B.find(b=>b[0]===cur)[2], cs=$("hotGrid").children; let n=0, tot=0;
-    for(const el of cs){ const ok=f(+el.dataset.n); if(ok) tot++; const show=ok&&(open||n<LIM); el.classList.remove("top"); /* bỏ nhãn "Giá tốt nhất" — đầu trang đã có 3 căn giá tốt (08/12/2026) */ if(show) n++; el.hidden=!show; }
-    const m=$("hotMore"); m.hidden=tot<=LIM; m.textContent="Xem thêm"; m.dataset.need="Muốn xem thêm căn giá tốt"+(cur==="all"?"":" ("+B.find(b=>b[0]===cur)[1]+")");
-    $("hotF").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===cur)); };
-  $("hotF").innerHTML=B.length>2?B.map(([k,t,f])=>`<button type="button" data-k="${k}">${t}<small>${items.filter(x=>f(hotNum(x.r))).length}</small></button>`).join(""):"";
-  $("hotF").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; cur=b.dataset.k; open=false; draw(); };
-  /* Xem thêm → mở bảng điền thông tin (data-reg) */
-  $("hotGrid").innerHTML=items.map(({p,i,r})=>{ const c=img(p.image); return `<div class="hc" data-n="${hotNum(r)}">
+  /* lọc nhanh theo giá hoặc theo vốn đang có; mỗi lựa chọn chỉ hiện 5 căn (anh Trung yêu cầu 30/11/2026) */
+  const pick=f=>{ const m=new Map(); all.forEach(x=>{ if(!x.v||!f(x.v)) return; const o=m.get(x.i); if(!o||x.v>o.v) m.set(x.i,x); }); return [...m.values()].sort((a,b)=>a.v-b.v); };
+  const M={
+    gia:[["all","Tất cả",()=>true],["lt4","Dưới 4 tỷ",n=>n<4],["4-7","4 – 7 tỷ",n=>n>=4&&n<=7],["gt7","Trên 7 tỷ",n=>n>7&&n<1e9]].map(([k,t,f])=>[k,t,items.filter(x=>f(x.n))]),
+    von:[["v07","Dưới 700 triệu",v=>v<.7],["v1","700 triệu – 1 tỷ",v=>v>=.7&&v<=1],["v2","1 – 2 tỷ",v=>v>1&&v<=2],["v3","Trên 2 tỷ",v=>v>2]].map(([k,t,f])=>[k,t,pick(f)]) };
+  for(const k in M) M[k]=M[k].filter(b=>b[2].length);
+  let {md,cur}=HOTS; const LIM=5;
+  const card=({p,i,r,v})=>{ const c=img(p.image); return `<div class="hc">
     <a class="hc-img" href="/${slug(p.name)}" data-i="${i}" style="${c?`background-image:url('${esc(c)}')`:""}"><span>${esc(r.type)}</span></a>
     <div class="hc-b"><a class="hc-p" href="/${slug(p.name)}" data-i="${i}">${esc(p.name)}</a>
     <div class="hc-t">${esc(r.type)} · ${esc(r.area)}</div>
     <div class="hc-pr"><b>${esc(r.price)}</b><small>Giá TT sớm</small></div>
-    ${hotAsk(p,r,"btn zalo","Hỏi căn này qua Zalo")}</div></div>`; }).join("");
+    ${v?`<div class="hc-von">Vay ${bankPct(p)}%, vốn tự có <b>~${money(v*1e9)}</b></div>`:""}
+    ${hotAsk(p,r,"btn zalo","Hỏi căn này qua Zalo")}</div></div>`; };
+  const draw=()=>{ const B=M[md], b=B.find(x=>x[0]===cur)||B[0], L=b[2]; cur=b[0]; Object.assign(HOTS,{md,cur});
+    $("hotF").innerHTML=B.length>2?B.map(([k,t,a])=>`<button type="button" data-k="${k}" aria-pressed="${k===cur}">${t}<small>${a.length}</small></button>`).join(""):"";
+    $("hotGrid").innerHTML=L.slice(0,LIM).map(card).join(""); $("hotGrid").scrollLeft=0;
+    $("hotVn").hidden=md!=="von"; $("hotMd").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===md));
+    /* Xem thêm → mở bảng điền thông tin (data-reg) */
+    const m=$("hotMore"); m.hidden=L.length<=LIM; m.textContent="Xem thêm"; m.dataset.need="Muốn xem thêm căn giá tốt"+(md==="von"?" (vốn "+b[1].toLowerCase()+")":cur==="all"?"":" ("+b[1]+")"); };
+  $("hotMd").hidden=M.von.length<2;
+  $("hotMd").onclick=e=>{ const b=e.target.closest("button"); if(!b||b.dataset.m===md) return; md=b.dataset.m; cur=""; draw(); };
+  $("hotF").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; const k=b.dataset.k, sl=$("hotF").scrollLeft; cur=k; draw(); $("hotF").scrollLeft=sl; const n=$("hotF").querySelector(`[data-k="${k}"]`); if(n) n.focus({preventScroll:true}); };
   draw();
 }
 function renderHero(list){

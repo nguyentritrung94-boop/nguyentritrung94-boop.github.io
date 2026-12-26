@@ -778,6 +778,16 @@ footer b{font-size:22px}
 .hot-f button[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#fff}
 .hot-f button[aria-pressed="true"] small{background:rgba(255,255,255,.2);color:#fff}
 .hc[hidden]{display:none!important}
+/* lọc theo vốn đang có (26/12/2026) */
+.hot-md{display:inline-flex;margin:-8px 0 14px;border:1px solid var(--ink);background:#fff}.hot-md[hidden]{display:none}
+.hot-md button{font:inherit;font-size:14.5px;font-weight:700;color:var(--ink);background:none;border:0;padding:11px 18px;cursor:pointer}
+.hot-md button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.hot-md button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.hot-md:not([hidden])+.hot-f{margin-top:0}
+.hot-vn{margin:-6px 0 18px;font-size:14px;line-height:1.55;color:var(--muted)}
+.hc-von{font-size:13px;line-height:1.45;color:var(--ink);border-left:3px solid var(--orange);padding:1px 0 1px 9px;margin:0 0 12px}
+.hc-von b{display:block;font-size:16px;font-weight:700;white-space:nowrap}
+@media (max-width:600px){.hot-grid{scroll-padding:0 16px}.hot-md{display:flex}.hot-md[hidden]{display:none}.hot-md button{flex:1;padding:12px 6px}}
 /* === bố cục trang dự án mới (30/11/2026) === */
 .pd .pd-img{position:relative}
 .pd .pd-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.62) 100%);pointer-events:none}
