@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id) || document.createElement("div");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const digits = p => { let d=String(p||"").replace(/\D/g,""); if(d.startsWith("84")&&d.length>=11) d="0"+d.slice(2); return d; };
 const fmtPhone = p => { const d=digits(p); return d.length===10 ? d.replace(/(\d{4})(\d{3})(\d{3})/,"$1 $2 $3") : d; };
-const safeUrl = u => { u=String(u||"").trim(); return /^https?:\/\//i.test(u)||/^\/img\/[\w.-]+$/.test(u) ? u : ""; };
+const safeUrl = u => { u=String(u||"").trim(); return /^https?:\/\//i.test(u)||/^\/img\/[\w.-]+(#pdf)?$/.test(u) ? u : ""; };
 const cw = u => (window.__CW||[]).includes(u) ? u.replace(/\.jpg$/, "-c.webp") : u;
 function img(u){ u=safeUrl(u); const m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/); return m ? `https://lh3.googleusercontent.com/d/${m[1]}=w1600` : u; }
 const lines = s => String(s||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
@@ -703,9 +703,9 @@ document.addEventListener("click", e=>{
 
 /* nội dung chi tiết: tiện ích kèm ảnh, mặt bằng theo nhóm, thư viện ảnh */
 const parseRows = s => lines(s).map(l => { const p = l.split(/\s*\|\s*/); const last = (p[p.length-1]||"").trim(); const u = /^(https?:\/\/|\/img\/)/i.test(last) ? p.pop().trim() : ""; return { u, parts: p.map(x=>x.trim()).filter(Boolean) }; });
-const thumb = (u, w=520) => /^\/img\/dg-.+\.jpg$/.test(u) ? u.replace(/\.jpg$/, "-t.webp") : /^https:\/\/lh3\.googleusercontent\.com\/d\//.test(u) ? u.replace(/=w\d+$/, "=w"+w) : /^https:\/\/(cdn|server)\.g-hub\.vn\//i.test(u) ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=${w}&we&output=webp&q=82` : u;
+const thumb = (u, w=520) => /^\/img\/mb-.+\.webp(#pdf)?$/.test(u) ? u.replace(/\.webp(#pdf)?$/, "-t.webp") : /^\/img\/dg-.+\.jpg$/.test(u) ? u.replace(/\.jpg$/, "-t.webp") : /^https:\/\/lh3\.googleusercontent\.com\/d\//.test(u) ? u.replace(/=w\d+$/, "=w"+w) : /^https:\/\/(cdn|server)\.g-hub\.vn\//i.test(u) ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=${w}&we&output=webp&q=82` : u;
 const big = u => /^https:\/\/lh3\.googleusercontent\.com\/d\//.test(u) ? u.replace(/=w\d+$/, "=w2600") : u;
-const pdfOrig = u => /#pdf$/.test(u) ? u.replace(/#pdf$/, "") : "";
+const pdfOrig = u => /#pdf$/.test(u) ? u.replace(/^(\/img\/.+)\.webp#pdf$/, "$1.pdf").replace(/#pdf$/, "") : ""; /* bản vẽ lưu trên web: mb-x.webp#pdf kèm mb-x.pdf đủ trang */
 const ERR = `onerror="if(this.dataset.f){this.closest('figure')&&this.closest('figure').remove()}else{this.dataset.f=1;this.src=this.dataset.full}"`;
 const isPdf = u => /\.pdf(\?|$)/i.test(u);
 const tile = (u, cap, w) => isPdf(u)
@@ -870,9 +870,14 @@ function apply(d){ (d.projects||[]).forEach(p=>{ if(p.name==="Vinhomes Olympic")
 async function load(){
   let cache=null; try{ cache=JSON.parse(localStorage.getItem("site-cache-v2")||"null"); }catch(e){}
   if(cache) apply(cache);
+  /* dự phòng 28/12/2026: Google Sheet lỗi, bị đóng hoặc quá 6 giây chưa trả lời -> dùng bản dữ liệu lưu ngay trên web (/data.json, tạo mỗi lần đăng) */
+  let live=false, snapP=null;
+  const snap=()=>snapP=snapP||(async()=>{ try{ const s=await (await fetch("/data.json",{cache:"no-cache"})).json(); if(!live && s.ok && !(cache && (cache.at||0)>=(s.at||0))) apply(s); return !!s.ok; }catch(e){ return false; } })();
+  const slow=setTimeout(snap,6000);
   try{ const r=await fetch(API+"?action=site&t="+Date.now(),{cache:"no-store"}); const j=await r.json();
-    if(j.ok){ apply(j); try{ localStorage.setItem("site-cache-v2",JSON.stringify(j)); }catch(e){} return; } }catch(e){}
-  if(!cache) apply({profile:{name:"Nguyễn Trí Trung",title:"Chuyên viên kinh doanh · Galaxy Group",area:"Hà Nội - Hưng Yên"},projects:[],videos:[]});
+    if(j.ok && (j.projects||[]).length){ live=true; clearTimeout(slow); apply(j); try{ localStorage.setItem("site-cache-v2",JSON.stringify(Object.assign({},j,{at:Date.now()}))); }catch(e){} return; } }catch(e){}
+  clearTimeout(slow);
+  if(!(await snap()) && !cache) apply({profile:{name:"Nguyễn Trí Trung",title:"Chuyên viên kinh doanh · Galaxy Group",area:"Hà Nội - Hưng Yên"},projects:[],videos:[]});
 }
 $("year").textContent=new Date().getFullYear();
 
